@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0B0F14">
+  <title>404 — Route Not Found | Shantanu Warkari</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      try {
+        var s = localStorage.getItem("sw-theme");
+        var t = (s === "light" || s === "dark") ? s : "dark";
+        document.documentElement.setAttribute("data-theme", t);
+        document.documentElement.style.colorScheme = t;
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .nf-wrap { min-height: 100svh; display: grid; place-items: center; padding: 32px 24px; }
+    .nf-card { max-width: 560px; width: 100%; padding: 36px; border-radius: 16px; border: 1px solid var(--border-strong); background: var(--surface); box-shadow: var(--shadow-lg); }
+    .nf-code { font: 600 12px var(--font-mono); color: var(--amber); letter-spacing: 0.08em; display: inline-flex; align-items: center; gap: 8px; padding: 5px 10px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--amber) 35%, transparent); background: color-mix(in srgb, var(--amber) 10%, transparent); margin-bottom: 18px; }
+    .nf-card h1 { margin: 0 0 12px; font-size: clamp(28px, 4vw, 38px); letter-spacing: -0.025em; }
+    .nf-card p { margin: 0 0 24px; color: var(--text-secondary); font-size: 15px; line-height: 1.65; }
+    .nf-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  </style>
+</head>
+<body>
+  <main class="nf-wrap">
+    <section class="nf-card">
+      <div class="nf-code">HTTP 404 · ENDPOINT_NOT_FOUND</div>
+      <h1>This route did not resolve.</h1>
+      <p>The API Gateway found no handler matching that path. Head back to Shantanu Warkari’s engineering portfolio or download the latest 1-page resume.</p>
+      <div class="nf-actions">
+        <a class="btn btn-primary" href="./">← Return home</a>
+        <a class="btn btn-outline" href="Shantanu_Warkari_CV.pdf" download>Download CV (PDF)</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
