@@ -1,18 +1,15 @@
 /* ============================================================================
-   SHANTANU WARKARI — Core Software Engineering Bento Portfolio
-   5 Signature Experiences:
-     01. Microservices Playground (Discovery, Circuit Breaker, Claims, RAG)
-     02. Interactive Terminal (history, autocomplete, live actions)
-     03. Expandable Expertise Cards (search + accordion + expand all)
-     04. Engineering Case Studies (filterable + Problem/Arch/Decisions modal)
-     05. Interactive Career Timeline (filterable node track + detail view)
+   SHANTANU WARKARI — Modern Engineering Editorial
+   Zero-build GitHub Pages portfolio app
+   Includes: Theme Switcher (OS + localStorage), Alternating Editorial Projects,
+   Architecture Playground, Developer Terminal (typing effect + autocomplete),
+   Keyboard-navigable Ctrl+K Command Palette, Skills Filter & Mailto Composer.
    ============================================================================ */
 (function () {
   "use strict";
 
   var $ = function (sel, ctx) { return (ctx || document).querySelector(sel); };
   var $$ = function (sel, ctx) { return Array.prototype.slice.call((ctx || document).querySelectorAll(sel)); };
-
   var root = document.documentElement;
   var toastEl = $("#toast");
   var toastTimer = null;
@@ -26,21 +23,23 @@
       .replace(/'/g, "&#39;");
   }
 
+  function reducedMotion() {
+    return Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }
+
   function showToast(msg) {
     if (!toastEl) return;
     toastEl.textContent = msg;
     toastEl.hidden = false;
     if (toastTimer) clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { toastEl.hidden = true; }, 2500);
+    toastTimer = setTimeout(function () { toastEl.hidden = true; }, 2400);
   }
 
   function copyText(text, label) {
     if (typeof navigator !== "undefined" && navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(function () {
         showToast("Copied " + (label || text));
-      }).catch(function () {
-        fallbackCopy(text, label);
-      });
+      }).catch(function () { fallbackCopy(text, label); });
     } else {
       fallbackCopy(text, label);
     }
@@ -58,56 +57,65 @@
       document.body.removeChild(ta);
       showToast("Copied " + (label || text));
     } catch (e) {
-      showToast("Copy unavailable — select text manually");
+      showToast("Copy unavailable — select manually");
     }
   }
 
   /* -------------------------------------------------------------------------
-     THEME SYSTEM (Default: Dark Obsidian Bento · Optional: Light Blueprint)
+     1. THEME SYSTEM (Light #F7F7F4 / Dark #101820 · OS + localStorage)
      ------------------------------------------------------------------------- */
   var THEME_KEY = "sw-theme";
   var themeToggle = $("#theme-toggle");
-  var bentoThemeToggle = $("#bento-theme-toggle");
   var themeLabel = $("#theme-label");
-  var bentoThemeCaption = $("#bento-theme-caption");
   var themeMeta = $("#theme-color-meta");
 
   function currentTheme() {
-    return root.getAttribute("data-theme") === "light" ? "light" : "dark";
+    return root.getAttribute("data-theme") === "dark" ? "dark" : "light";
   }
 
-  function applyTheme(t, persist, announce) {
-    var next = t === "light" ? "light" : "dark";
+  function applyTheme(theme, persist, announce) {
+    var next = theme === "dark" ? "dark" : "light";
     root.setAttribute("data-theme", next);
     root.style.colorScheme = next;
-    if (themeMeta) themeMeta.setAttribute("content", next === "light" ? "#EBF0F5" : "#080A0D");
+    if (themeMeta) themeMeta.setAttribute("content", next === "dark" ? "#101820" : "#F7F7F4");
     if (themeToggle) {
       themeToggle.setAttribute("aria-pressed", next === "dark" ? "true" : "false");
-      themeToggle.setAttribute("aria-label", next === "dark" ? "Switch to Blueprint Paper light theme" : "Switch to Obsidian Bento dark theme");
+      themeToggle.setAttribute("aria-label", next === "dark" ? "Switch to light mode" : "Switch to dark mode");
     }
     if (themeLabel) themeLabel.textContent = next === "dark" ? "Light" : "Dark";
-    if (bentoThemeCaption) bentoThemeCaption.textContent = next === "dark" ? "Obsidian" : "Blueprint";
     if (persist) {
       try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
     }
-    if (typeof ms !== "undefined" && ms) drawSparkline();
-    if (announce) showToast(next === "dark" ? "Obsidian Bento (Dark) active" : "Blueprint Paper (Light) active");
+    if (announce) showToast(next === "dark" ? "Dark mode active" : "Light mode active");
   }
 
   (function initTheme() {
     var saved = null;
     try { saved = localStorage.getItem(THEME_KEY); } catch (e) {}
-    applyTheme((saved === "light" || saved === "dark") ? saved : "dark", false, false);
+    var osDark = Boolean(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    applyTheme((saved === "light" || saved === "dark") ? saved : (osDark ? "dark" : "light"), false, false);
+    if (window.matchMedia) {
+      var mq = window.matchMedia("(prefers-color-scheme: dark)");
+      if (mq.addEventListener) {
+        mq.addEventListener("change", function (ev) {
+          var stored = null;
+          try { stored = localStorage.getItem(THEME_KEY); } catch (e) {}
+          if (stored !== "light" && stored !== "dark") applyTheme(ev.matches ? "dark" : "light", false, false);
+        });
+      }
+    }
     requestAnimationFrame(function () { root.classList.remove("no-theme-transition"); });
   })();
 
-  function toggleTheme() {
-    applyTheme(currentTheme() === "dark" ? "light" : "dark", true, true);
+  if (themeToggle) {
+    themeToggle.addEventListener("click", function () {
+      applyTheme(currentTheme() === "dark" ? "light" : "dark", true, true);
+    });
   }
-  if (themeToggle) themeToggle.addEventListener("click", toggleTheme);
-  if (bentoThemeToggle) bentoThemeToggle.addEventListener("click", toggleTheme);
 
-  /* Header menu & scroll progress */
+  /* -------------------------------------------------------------------------
+     2. HEADER NAV, MOBILE DRAWER, SCROLL PROGRESS, ACTIVE SPY & REVEAL
+     ------------------------------------------------------------------------- */
   var menuBtn = $("#menu-toggle");
   var nav = $("#nav");
   if (menuBtn && nav) {
@@ -123,6 +131,7 @@
       }
     });
   }
+
   function updateScrollBar() {
     var max = Math.max(1, (document.documentElement.scrollHeight || 1) - (window.innerHeight || 0));
     var p = Math.min(1, Math.max(0, (window.scrollY || 0) / max));
@@ -130,913 +139,732 @@
   }
   window.addEventListener("scroll", updateScrollBar, { passive: true });
   updateScrollBar();
+
+  var reveals = $$(".reveal");
+  if (typeof IntersectionObserver !== "undefined" && reveals.length) {
+    var revObs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-in");
+          revObs.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08 });
+    reveals.forEach(function (el) { revObs.observe(el); });
+  } else {
+    reveals.forEach(function (el) { el.classList.add("is-in"); });
+  }
+
+  // Active nav spy
+  var navLinks = $$(".site-nav a");
+  if (typeof IntersectionObserver !== "undefined" && navLinks.length) {
+    var sections = navLinks.map(function (a) {
+      var id = (a.getAttribute("href") || "").slice(1);
+      return id ? $("#" + id) : null;
+    }).filter(Boolean);
+    var spyObs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) {
+          var id = "#" + en.target.id;
+          navLinks.forEach(function (a) { a.classList.toggle("is-active", a.getAttribute("href") === id); });
+        }
+      });
+    }, { rootMargin: "-35% 0px -55% 0px" });
+    sections.forEach(function (s) { spyObs.observe(s); });
+  }
+
   var yrEl = $("#yr");
   if (yrEl) yrEl.textContent = String(new Date().getFullYear());
 
   /* -------------------------------------------------------------------------
-     DATA: CASE STUDIES (1 Production Engagement + 3 Standalone Projects)
+     3. SELECTED PROJECTS (ALTERNATING EDITORIAL ROWS + DETAIL DIALOG)
      ------------------------------------------------------------------------- */
-  var CASES = [
+  var PROJECTS = [
     {
       id: "claims-automation",
+      num: "01",
       cat: "production",
-      kicker: "PRODUCTION · INFOSYS / NORTHWESTERN MUTUAL",
-      metric: "SAFE ROLLOUT",
-      metricWarn: false,
+      type: "Production Engagement · Infosys / Northwestern Mutual",
+      outcome: "Safe Feature-Flag Rollout",
       title: "Insurance Claims Automation Platform",
-      summary: "Spring Boot REST services evaluating scanned care invoices for automatic payment, using claim payment history, feature flags, and Java/SQL balance verification.",
-      stack: ["Java", "Spring Boot", "REST APIs", "SQL", "GitLab", "Feature Flags"],
-      problem: "Manual review of scanned care invoices is slow and error-prone when prior payout histories or benefit deduction balances contain edge cases.",
-      architecture: "Spring Boot microservices checking claim payment history and benefit ledgers, exposing new endpoints behind feature flags for zero-disruption rollout.",
-      decisions: [
-        "Automated payment-readiness checks using claim payment history so ineligible invoices route cleanly to manual review.",
-        "Gated a new REST API behind a feature flag so the existing production flow stayed untouched during staged rollout.",
-        "Resolved Java and SQL benefit calculation defects so days and payout amounts deduct from the correct balance.",
-        "Collaborated with front-end developers on Spring Boot API contracts for a new claims feature."
+      desc: "Spring Boot backend services evaluating scanned care invoices to automate eligible insurance payouts while holding edge-case claims for manual review.",
+      architecture: "Spring Boot REST services checking claim payment history against relational benefit ledgers, gated behind feature flags to protect existing production traffic.",
+      challenge: "Automating eligibility decisions safely alongside live workflows while ensuring benefit days and payout amounts deduct from the exact balance.",
+      implementation: [
+        "Automated payment-readiness checks in Spring Boot using claim payment history to hold ineligible invoices for manual review.",
+        "Integrated a new REST API behind a feature flag, preserving the existing production flow unchanged during rollout.",
+        "Resolved benefit calculation defects in Java and SQL so days and amounts deduct accurately.",
+        "Built Spring Boot APIs for a new claims feature alongside front-end integration."
       ],
-      outcome: "Automated eligibility gating, protected existing production flows during rollout, and restored accurate benefit-balance deductions.",
+      stack: ["Java", "Spring Boot", "REST APIs", "SQL", "GitLab", "Feature Flags"],
+      diagramLabel: "FIG. 01 · CLAIMS PIPELINE",
       svg:
-        '<svg viewBox="0 0 420 112" fill="none" aria-hidden="true">' +
-        '<rect x="8" y="34" width="76" height="44" rx="8" stroke="#38BDF8" stroke-width="1.4" fill="rgba(56,189,248,0.08)"/>' +
-        '<text x="46" y="54" fill="#F0F4F8" font-size="9" font-family="JetBrains Mono,monospace" text-anchor="middle">Invoice</text>' +
-        '<text x="46" y="67" fill="#94A3B8" font-size="7.5" font-family="JetBrains Mono,monospace" text-anchor="middle">Readiness</text>' +
-        '<line x1="84" y1="56" x2="112" y2="56" stroke="#38BDF8" stroke-width="1.4"/>' +
-        '<rect x="112" y="34" width="84" height="44" rx="8" stroke="#34D399" stroke-width="1.4" fill="rgba(52,211,153,0.08)"/>' +
-        '<text x="154" y="54" fill="#34D399" font-size="9" font-family="JetBrains Mono,monospace" text-anchor="middle">History DB</text>' +
-        '<text x="154" y="67" fill="#94A3B8" font-size="7.5" font-family="JetBrains Mono,monospace" text-anchor="middle">Eligible?</text>' +
-        '<line x1="196" y1="56" x2="224" y2="56" stroke="#38BDF8" stroke-width="1.4"/>' +
-        '<rect x="224" y="34" width="84" height="44" rx="8" stroke="#F59E0B" stroke-width="1.4" fill="rgba(245,158,11,0.08)"/>' +
-        '<text x="266" y="54" fill="#F59E0B" font-size="9" font-family="JetBrains Mono,monospace" text-anchor="middle">Flag Gate</text>' +
-        '<text x="266" y="67" fill="#94A3B8" font-size="7.5" font-family="JetBrains Mono,monospace" text-anchor="middle">new-api-v2</text>' +
-        '<line x1="308" y1="48" x2="334" y2="30" stroke="#34D399" stroke-width="1.4"/>' +
-        '<line x1="308" y1="64" x2="334" y2="82" stroke="#F59E0B" stroke-width="1.4" stroke-dasharray="3 2"/>' +
-        '<rect x="334" y="12" width="76" height="32" rx="7" stroke="#34D399" stroke-width="1.3" fill="#0F172A"/>' +
-        '<text x="372" y="32" fill="#34D399" font-size="8.5" font-family="JetBrains Mono,monospace" text-anchor="middle">AUTO_PAY</text>' +
-        '<rect x="334" y="66" width="76" height="32" rx="7" stroke="#F59E0B" stroke-width="1.3" fill="#0F172A"/>' +
-        '<text x="372" y="86" fill="#F59E0B" font-size="8.5" font-family="JetBrains Mono,monospace" text-anchor="middle">HOLD_REV</text>' +
+        '<svg viewBox="0 0 420 156" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+        '<rect x="10" y="54" width="84" height="48" rx="4" stroke="var(--border-strong)" stroke-width="1.3" fill="var(--bg)"/>' +
+        '<text x="52" y="75" fill="var(--text)" font-size="9.5" font-family="Inter,sans-serif" font-weight="600" text-anchor="middle">Care Invoice</text>' +
+        '<text x="52" y="90" fill="var(--text-secondary)" font-size="7.5" font-family="IBM Plex Mono,monospace" text-anchor="middle">Scanned PDF</text>' +
+        '<line x1="94" y1="78" x2="124" y2="78" stroke="var(--accent)" stroke-width="1.5"/>' +
+        '<rect x="124" y="46" width="102" height="64" rx="4" stroke="var(--accent)" stroke-width="1.5" fill="var(--accent-tint)"/>' +
+        '<text x="175" y="71" fill="var(--accent)" font-size="9.5" font-family="Inter,sans-serif" font-weight="600" text-anchor="middle">Spring Boot</text>' +
+        '<text x="175" y="86" fill="var(--text-secondary)" font-size="7.5" font-family="IBM Plex Mono,monospace" text-anchor="middle">History + Flag</text>' +
+        '<text x="175" y="98" fill="var(--text-secondary)" font-size="7.5" font-family="IBM Plex Mono,monospace" text-anchor="middle">Balance SQL</text>' +
+        '<line x1="226" y1="64" x2="278" y2="42" stroke="var(--status-ok)" stroke-width="1.4"/>' +
+        '<line x1="226" y1="92" x2="278" y2="114" stroke="var(--status-warn)" stroke-width="1.4" stroke-dasharray="4 3"/>' +
+        '<rect x="278" y="20" width="128" height="42" rx="4" stroke="var(--status-ok)" stroke-width="1.3" fill="var(--bg)"/>' +
+        '<text x="342" y="38" fill="var(--status-ok)" font-size="9" font-family="IBM Plex Mono,monospace" font-weight="600" text-anchor="middle">AUTO_PAY (200)</text>' +
+        '<text x="342" y="52" fill="var(--text-secondary)" font-size="7.5" font-family="IBM Plex Mono,monospace" text-anchor="middle">Eligible &amp; verified</text>' +
+        '<rect x="278" y="94" width="128" height="42" rx="4" stroke="var(--status-warn)" stroke-width="1.3" fill="var(--bg)"/>' +
+        '<text x="342" y="112" fill="var(--status-warn)" font-size="9" font-family="IBM Plex Mono,monospace" font-weight="600" text-anchor="middle">HOLD_REVIEW</text>' +
+        '<text x="342" y="126" fill="var(--text-secondary)" font-size="7.5" font-family="IBM Plex Mono,monospace" text-anchor="middle">Manual analyst queue</text>' +
         '</svg>'
     },
     {
       id: "twitter-clone",
+      num: "02",
       cat: "systems",
-      kicker: "MICROSERVICES · DISTRIBUTED SYSTEMS",
-      metric: "80%+ COVERAGE",
-      metricWarn: false,
+      type: "Engineering Project · Distributed Systems",
+      outcome: "80%+ Test Coverage",
       title: "Twitter Clone — Microservices Social Platform",
-      summary: "Spring Boot + Angular distributed platform with API Gateway, service discovery, authentication, circuit breaker fault isolation, and Jenkins CI/CD.",
-      stack: ["Java", "Spring Boot", "Angular", "API Gateway", "Service Discovery", "Circuit Breaker", "Jenkins", "JUnit", "Mockito"],
-      problem: "Monolithic social backends tightly couple auth, posts, and feeds, creating cascading outage risk and brittle deployments.",
-      architecture: "Decomposed Spring Boot services behind an API Gateway with dynamic routing, load balancing, service discovery, and circuit breakers.",
-      decisions: [
-        "Isolated services with REST APIs, authentication, and independent data persistence.",
-        "Added circuit breaker protection to prevent cascading failures under downstream degradation.",
-        "Built a Jenkins CI/CD pipeline enforcing automated JUnit and Mockito test suites."
+      desc: "Scalable microservices-based social application built with Spring Boot and Angular, incorporating API Gateway routing, service discovery, circuit breakers, and Jenkins CI/CD.",
+      architecture: "Decoupled backend services communicating via REST APIs behind an API Gateway with dynamic routing, load balancing, and service discovery.",
+      challenge: "Preventing cascading downstream failures while maintaining confident, repeatable releases across independent services.",
+      implementation: [
+        "Implemented authentication, data persistence, and inter-service REST communication across microservices.",
+        "Integrated API Gateway and service discovery for dynamic routing and load balancing.",
+        "Applied the circuit breaker pattern for fault tolerance during service degradation.",
+        "Built a Jenkins CI/CD pipeline achieving 80%+ test coverage with JUnit and Mockito."
       ],
-      outcome: "Achieved 80%+ automated unit test coverage and resilient inter-service communication.",
+      stack: ["Java", "Spring Boot", "Angular", "API Gateway", "Service Discovery", "Circuit Breaker", "Jenkins", "JUnit", "Mockito"],
+      diagramLabel: "FIG. 02 · MICROSERVICES TOPOLOGY",
       svg:
-        '<svg viewBox="0 0 420 112" fill="none" aria-hidden="true">' +
-        '<rect x="10" y="34" width="76" height="44" rx="8" stroke="#38BDF8" stroke-width="1.4" fill="rgba(56,189,248,0.08)"/>' +
-        '<text x="48" y="60" fill="#F0F4F8" font-size="9" font-family="JetBrains Mono,monospace" text-anchor="middle">Angular</text>' +
-        '<line x1="86" y1="56" x2="122" y2="56" stroke="#38BDF8" stroke-width="1.5"/>' +
-        '<rect x="122" y="24" width="96" height="64" rx="9" stroke="#38BDF8" stroke-width="1.5" fill="#121821"/>' +
-        '<text x="170" y="51" fill="#38BDF8" font-size="9.5" font-family="JetBrains Mono,monospace" text-anchor="middle">API Gateway</text>' +
-        '<text x="170" y="68" fill="#94A3B8" font-size="8" font-family="JetBrains Mono,monospace" text-anchor="middle">+ Discovery</text>' +
-        '<line x1="218" y1="40" x2="258" y2="22" stroke="#34D399" stroke-width="1.4"/>' +
-        '<line x1="218" y1="56" x2="258" y2="56" stroke="#38BDF8" stroke-width="1.4"/>' +
-        '<line x1="218" y1="72" x2="258" y2="90" stroke="#F59E0B" stroke-width="1.4" stroke-dasharray="3 2"/>' +
-        '<rect x="258" y="8" width="96" height="26" rx="6" stroke="#34D399" stroke-width="1.3" fill="rgba(52,211,153,0.08)"/>' +
-        '<text x="306" y="25" fill="#34D399" font-size="8.5" font-family="JetBrains Mono,monospace" text-anchor="middle">Auth Service</text>' +
-        '<rect x="258" y="43" width="96" height="26" rx="6" stroke="#38BDF8" stroke-width="1.3" fill="rgba(56,189,248,0.08)"/>' +
-        '<text x="306" y="60" fill="#F0F4F8" font-size="8.5" font-family="JetBrains Mono,monospace" text-anchor="middle">Post / Feed</text>' +
-        '<rect x="258" y="78" width="96" height="26" rx="6" stroke="#F59E0B" stroke-width="1.3" fill="rgba(245,158,11,0.08)"/>' +
-        '<text x="306" y="95" fill="#F59E0B" font-size="8.5" font-family="JetBrains Mono,monospace" text-anchor="middle">Circuit Breaker</text>' +
-        '<rect x="368" y="34" width="44" height="44" rx="7" stroke="#34D399" stroke-width="1.3" fill="#0F172A"/>' +
-        '<text x="390" y="54" fill="#34D399" font-size="8" font-family="JetBrains Mono,monospace" text-anchor="middle">CI</text>' +
-        '<text x="390" y="66" fill="#94A3B8" font-size="7" font-family="JetBrains Mono,monospace" text-anchor="middle">80%+</text>' +
+        '<svg viewBox="0 0 420 156" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+        '<rect x="10" y="54" width="76" height="48" rx="4" stroke="var(--border-strong)" stroke-width="1.3" fill="var(--bg)"/>' +
+        '<text x="48" y="75" fill="var(--text)" font-size="9.5" font-family="Inter,sans-serif" font-weight="600" text-anchor="middle">Angular</text>' +
+        '<text x="48" y="89" fill="var(--text-secondary)" font-size="7.5" font-family="IBM Plex Mono,monospace" text-anchor="middle">UI Client</text>' +
+        '<line x1="86" y1="78" x2="118" y2="78" stroke="var(--accent)" stroke-width="1.5"/>' +
+        '<rect x="118" y="42" width="102" height="72" rx="4" stroke="var(--accent)" stroke-width="1.5" fill="var(--accent-tint)"/>' +
+        '<text x="169" y="70" fill="var(--accent)" font-size="9.5" font-family="Inter,sans-serif" font-weight="600" text-anchor="middle">API Gateway</text>' +
+        '<text x="169" y="85" fill="var(--text-secondary)" font-size="7.5" font-family="IBM Plex Mono,monospace" text-anchor="middle">Discovery</text>' +
+        '<text x="169" y="98" fill="var(--text-secondary)" font-size="7.5" font-family="IBM Plex Mono,monospace" text-anchor="middle">Circuit Breaker</text>' +
+        '<line x1="220" y1="58" x2="262" y2="34" stroke="var(--border-strong)" stroke-width="1.3"/>' +
+        '<line x1="220" y1="78" x2="262" y2="78" stroke="var(--accent)" stroke-width="1.4"/>' +
+        '<line x1="220" y1="98" x2="262" y2="122" stroke="var(--border-strong)" stroke-width="1.3" stroke-dasharray="4 3"/>' +
+        '<rect x="262" y="16" width="98" height="34" rx="4" stroke="var(--border-strong)" stroke-width="1.3" fill="var(--bg)"/>' +
+        '<text x="311" y="37" fill="var(--text)" font-size="8.5" font-family="IBM Plex Mono,monospace" text-anchor="middle">Auth Service</text>' +
+        '<rect x="262" y="61" width="98" height="34" rx="4" stroke="var(--accent)" stroke-width="1.3" fill="var(--bg)"/>' +
+        '<text x="311" y="82" fill="var(--text)" font-size="8.5" font-family="IBM Plex Mono,monospace" text-anchor="middle">Post / Feed</text>' +
+        '<rect x="262" y="106" width="98" height="34" rx="4" stroke="var(--status-warn)" stroke-width="1.3" fill="var(--bg)"/>' +
+        '<text x="311" y="127" fill="var(--status-warn)" font-size="8.5" font-family="IBM Plex Mono,monospace" text-anchor="middle">Fallback Guard</text>' +
+        '<rect x="372" y="48" width="38" height="60" rx="4" stroke="var(--status-ok)" stroke-width="1.3" fill="var(--bg)"/>' +
+        '<text x="391" y="75" fill="var(--status-ok)" font-size="8" font-family="IBM Plex Mono,monospace" font-weight="600" text-anchor="middle">CI</text>' +
+        '<text x="391" y="89" fill="var(--text-secondary)" font-size="7" font-family="IBM Plex Mono,monospace" text-anchor="middle">80%+</text>' +
         '</svg>'
     },
     {
       id: "healthassist-ai",
+      num: "03",
       cat: "ai",
-      kicker: "SPRING AI · RAG & VECTOR SEARCH",
-      metric: "1536→1024 FIX",
-      metricWarn: true,
+      type: "Engineering Project · Spring AI & Vector Search",
+      outcome: "1536 → 1024 Fixed",
       title: "HealthAssist AI — Secure Medical RAG Service",
-      summary: "Production-ready LLM & RAG assistant backed by MariaDB vector search, REST APIs, input sanitization, and multi-user session memory.",
-      stack: ["Java", "Spring AI", "RAG", "MariaDB", "Vector Search", "REST APIs", "Session Memory"],
-      problem: "Semantic retrieval broke down when query embeddings did not match the stored vector dimension inside MariaDB, risking inaccurate medical answers.",
-      architecture: "Secure query pipeline performing input sanitization, prompt augmentation, isolated session memory, and dimension-aligned MariaDB vector lookup.",
-      decisions: [
-        "Diagnosed and resolved an embedding dimension mismatch (1536 vs 1024), restoring accurate semantic search.",
-        "Implemented input sanitization and prompt augmentation guardrails ahead of LLM generation.",
-        "Built session-based memory for concurrent multi-user interactions and tuned response latency."
+      desc: "Production-ready LLM assistant using Retrieval-Augmented Generation (RAG) and MariaDB vector search to serve grounded answers from medical documents via REST APIs.",
+      architecture: "Secure query pipeline combining input sanitization, prompt augmentation, session-based multi-user memory, and dimension-aligned MariaDB vector lookup.",
+      challenge: "Semantic retrieval failed accuracy due to an embedding dimension mismatch (1536 vs 1024), alongside multi-user concurrency and prompt-safety requirements.",
+      implementation: [
+        "Integrated MariaDB vector search and resolved the 1536 vs 1024 embedding dimension mismatch, restoring accurate semantic retrieval.",
+        "Built a secure query pipeline with input sanitization and prompt augmentation.",
+        "Implemented session-based memory handling for concurrent multi-user conversations.",
+        "Optimized response generation latency and retrieval accuracy."
       ],
-      outcome: "Restored reliable grounded retrieval over medical documents with safer multi-user query handling.",
+      stack: ["Java", "Spring AI", "RAG", "MariaDB", "Vector Search", "REST APIs", "Session Memory"],
+      diagramLabel: "FIG. 03 · RAG PIPELINE",
       svg:
-        '<svg viewBox="0 0 420 112" fill="none" aria-hidden="true">' +
-        '<rect x="10" y="32" width="90" height="48" rx="8" stroke="#34D399" stroke-width="1.4" fill="rgba(52,211,153,0.08)"/>' +
-        '<text x="55" y="53" fill="#34D399" font-size="9" font-family="JetBrains Mono,monospace" text-anchor="middle">Sanitizer</text>' +
-        '<text x="55" y="67" fill="#94A3B8" font-size="7.5" font-family="JetBrains Mono,monospace" text-anchor="middle">Input Guard</text>' +
-        '<line x1="100" y1="56" x2="140" y2="56" stroke="#38BDF8" stroke-width="1.5"/>' +
-        '<rect x="140" y="20" width="136" height="72" rx="9" stroke="#38BDF8" stroke-width="1.5" fill="#121821"/>' +
-        '<text x="208" y="45" fill="#38BDF8" font-size="9.5" font-family="JetBrains Mono,monospace" text-anchor="middle">MariaDB Vectors</text>' +
-        '<text x="208" y="62" fill="#F59E0B" font-size="8" font-family="JetBrains Mono,monospace" text-anchor="middle">fixed: 1536 → 1024</text>' +
-        '<text x="208" y="77" fill="#34D399" font-size="8" font-family="JetBrains Mono,monospace" text-anchor="middle">top-k cosine aligned</text>' +
-        '<line x1="276" y1="56" x2="312" y2="56" stroke="#38BDF8" stroke-width="1.5"/>' +
-        '<rect x="312" y="32" width="96" height="48" rx="8" stroke="#38BDF8" stroke-width="1.4" fill="rgba(56,189,248,0.08)"/>' +
-        '<text x="360" y="53" fill="#F0F4F8" font-size="9" font-family="JetBrains Mono,monospace" text-anchor="middle">Spring AI</text>' +
-        '<text x="360" y="67" fill="#94A3B8" font-size="7.5" font-family="JetBrains Mono,monospace" text-anchor="middle">Session Memory</text>' +
+        '<svg viewBox="0 0 420 156" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+        '<rect x="10" y="52" width="90" height="52" rx="4" stroke="var(--status-ok)" stroke-width="1.3" fill="var(--bg)"/>' +
+        '<text x="55" y="74" fill="var(--status-ok)" font-size="9" font-family="IBM Plex Mono,monospace" font-weight="600" text-anchor="middle">Sanitizer</text>' +
+        '<text x="55" y="89" fill="var(--text-secondary)" font-size="7.5" font-family="IBM Plex Mono,monospace" text-anchor="middle">Input Guard</text>' +
+        '<line x1="100" y1="78" x2="132" y2="78" stroke="var(--accent)" stroke-width="1.5"/>' +
+        '<rect x="132" y="38" width="144" height="80" rx="4" stroke="var(--accent)" stroke-width="1.5" fill="var(--accent-tint)"/>' +
+        '<text x="204" y="64" fill="var(--accent)" font-size="9.5" font-family="Inter,sans-serif" font-weight="600" text-anchor="middle">MariaDB Vector Store</text>' +
+        '<text x="204" y="81" fill="var(--status-warn)" font-size="8" font-family="IBM Plex Mono,monospace" text-anchor="middle">fix: 1536 → 1024 dim</text>' +
+        '<text x="204" y="96" fill="var(--text-secondary)" font-size="7.5" font-family="IBM Plex Mono,monospace" text-anchor="middle">Cosine retrieval restored</text>' +
+        '<line x1="276" y1="78" x2="306" y2="78" stroke="var(--accent)" stroke-width="1.5"/>' +
+        '<rect x="306" y="48" width="102" height="60" rx="4" stroke="var(--border-strong)" stroke-width="1.3" fill="var(--bg)"/>' +
+        '<text x="357" y="74" fill="var(--text)" font-size="9.5" font-family="Inter,sans-serif" font-weight="600" text-anchor="middle">Spring AI</text>' +
+        '<text x="357" y="89" fill="var(--text-secondary)" font-size="7.5" font-family="IBM Plex Mono,monospace" text-anchor="middle">Session Memory</text>' +
         '</svg>'
     },
     {
       id: "dialogue-system",
+      num: "04",
       cat: "ai",
-      kicker: "MODULAR NLP · TRANSFORMERS",
-      metric: "+20% TASK RATE",
-      metricWarn: false,
+      type: "Engineering Project · Modular NLP",
+      outcome: "+20% Task Completion",
       title: "Task-Oriented Dialogue System",
-      summary: "Modular NLU/NLG pipeline using BERT, T5, and BART enhanced with vector knowledge retrieval on MultiWOZ and CamRest.",
-      stack: ["Python", "BERT", "T5", "BART", "NLP", "Vector Retrieval", "MultiWOZ", "CamRest"],
-      problem: "Monolithic dialogue models struggle to maintain factual relevance and task completion across multi-turn conversations.",
-      architecture: "Clean separation between Natural Language Understanding (NLU) and Natural Language Generation (NLG) grounded by vector retrieval.",
-      decisions: [
-        "Decoupled intent recognition (BERT) from response generation (T5/BART) for modularity and independent testing.",
-        "Benchmarked systematically on MultiWOZ and CamRest with BLEU, F1, and task success rate.",
-        "Added vector-based knowledge retrieval to boost factual grounding."
+      desc: "End-to-end NLP system for intent recognition and response generation using transformer models (BERT, T5, BART) evaluated on MultiWOZ and CamRest.",
+      architecture: "Modular separation between Natural Language Understanding (NLU) and Natural Language Generation (NLG) grounded by vector-based knowledge retrieval.",
+      challenge: "Keeping multi-turn responses factually grounded while separating intent understanding from generation for maintainability.",
+      implementation: [
+        "Trained and evaluated BERT, T5, and BART models on MultiWOZ and CamRest using BLEU, F1, and task success rate.",
+        "Integrated vector-based knowledge retrieval to raise response relevance and improve task completion by 20%.",
+        "Designed decoupled NLU and NLG modules for independent scaling and maintenance."
       ],
-      outcome: "Improved task completion rate by 20% while keeping NLU and NLG components independently maintainable.",
+      stack: ["Python", "BERT", "T5", "BART", "NLP", "Vector Retrieval", "MultiWOZ", "CamRest"],
+      diagramLabel: "FIG. 04 · MODULAR NLU / NLG",
       svg:
-        '<svg viewBox="0 0 420 112" fill="none" aria-hidden="true">' +
-        '<rect x="14" y="32" width="96" height="48" rx="8" stroke="#38BDF8" stroke-width="1.4" fill="#121821"/>' +
-        '<text x="62" y="53" fill="#38BDF8" font-size="9.5" font-family="JetBrains Mono,monospace" text-anchor="middle">NLU</text>' +
-        '<text x="62" y="67" fill="#94A3B8" font-size="8" font-family="JetBrains Mono,monospace" text-anchor="middle">BERT Intent</text>' +
-        '<line x1="110" y1="56" x2="152" y2="56" stroke="#38BDF8" stroke-width="1.5"/>' +
-        '<rect x="152" y="22" width="116" height="68" rx="9" stroke="#34D399" stroke-width="1.5" fill="rgba(52,211,153,0.08)"/>' +
-        '<text x="210" y="48" fill="#34D399" font-size="9.5" font-family="JetBrains Mono,monospace" text-anchor="middle">Vector KB</text>' +
-        '<text x="210" y="63" fill="#F0F4F8" font-size="8" font-family="JetBrains Mono,monospace" text-anchor="middle">MultiWOZ · CamRest</text>' +
-        '<text x="210" y="77" fill="#94A3B8" font-size="7.5" font-family="JetBrains Mono,monospace" text-anchor="middle">+20% task rate</text>' +
-        '<line x1="268" y1="56" x2="310" y2="56" stroke="#34D399" stroke-width="1.5"/>' +
-        '<rect x="310" y="32" width="96" height="48" rx="8" stroke="#38BDF8" stroke-width="1.4" fill="#121821"/>' +
-        '<text x="358" y="53" fill="#38BDF8" font-size="9.5" font-family="JetBrains Mono,monospace" text-anchor="middle">NLG</text>' +
-        '<text x="358" y="67" fill="#94A3B8" font-size="8" font-family="JetBrains Mono,monospace" text-anchor="middle">T5 / BART</text>' +
+        '<svg viewBox="0 0 420 156" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+        '<rect x="12" y="50" width="98" height="56" rx="4" stroke="var(--border-strong)" stroke-width="1.3" fill="var(--bg)"/>' +
+        '<text x="61" y="74" fill="var(--text)" font-size="9.5" font-family="Inter,sans-serif" font-weight="600" text-anchor="middle">NLU Module</text>' +
+        '<text x="61" y="89" fill="var(--text-secondary)" font-size="7.5" font-family="IBM Plex Mono,monospace" text-anchor="middle">BERT Intent</text>' +
+        '<line x1="110" y1="78" x2="146" y2="78" stroke="var(--accent)" stroke-width="1.5"/>' +
+        '<rect x="146" y="40" width="128" height="76" rx="4" stroke="var(--accent)" stroke-width="1.5" fill="var(--accent-tint)"/>' +
+        '<text x="210" y="68" fill="var(--accent)" font-size="9.5" font-family="Inter,sans-serif" font-weight="600" text-anchor="middle">Vector Retrieval</text>' +
+        '<text x="210" y="83" fill="var(--text-secondary)" font-size="7.5" font-family="IBM Plex Mono,monospace" text-anchor="middle">MultiWOZ · CamRest</text>' +
+        '<text x="210" y="97" fill="var(--status-ok)" font-size="8" font-family="IBM Plex Mono,monospace" font-weight="600" text-anchor="middle">+20% task rate</text>' +
+        '<line x1="274" y1="78" x2="310" y2="78" stroke="var(--accent)" stroke-width="1.5"/>' +
+        '<rect x="310" y="50" width="98" height="56" rx="4" stroke="var(--border-strong)" stroke-width="1.3" fill="var(--bg)"/>' +
+        '<text x="359" y="74" fill="var(--text)" font-size="9.5" font-family="Inter,sans-serif" font-weight="600" text-anchor="middle">NLG Module</text>' +
+        '<text x="359" y="89" fill="var(--text-secondary)" font-size="7.5" font-family="IBM Plex Mono,monospace" text-anchor="middle">T5 / BART</text>' +
         '</svg>'
     }
   ];
+
+  var projectsList = $("#projects-list");
+  function renderProjects(filter) {
+    if (!projectsList) return;
+    projectsList.innerHTML = PROJECTS.filter(function (p) {
+      return filter === "all" || p.cat === filter;
+    }).map(function (p, i) {
+      return (
+        '<article class="project-row' + (i % 2 === 1 ? ' is-reversed' : '') + '">' +
+        '<div class="proj-copy">' +
+        '<div class="proj-meta"><span class="pm-num">' + p.num + '</span><span>' + esc(p.type) + '</span><span class="pm-outcome">' + esc(p.outcome) + '</span></div>' +
+        '<h3>' + esc(p.title) + '</h3>' +
+        '<p class="proj-desc">' + esc(p.desc) + '</p>' +
+        '<dl class="proj-specs">' +
+        '<div><dt>Architecture</dt><dd>' + esc(p.architecture) + '</dd></div>' +
+        '<div><dt>Challenge</dt><dd>' + esc(p.challenge) + '</dd></div>' +
+        '</dl>' +
+        '<div class="mono-tags">' + p.stack.slice(0, 6).map(function (t) { return '<span class="m-tag">' + esc(t) + '</span>'; }).join("") + '</div>' +
+        '<div class="proj-actions">' +
+        '<button type="button" class="proj-detail-btn" data-open-case="' + p.id + '">Read implementation details →</button>' +
+        '<a class="ed-link mono" style="font-size:12px" href="https://github.com/shantanu154" target="_blank" rel="noopener noreferrer">GitHub ↗</a>' +
+        '</div>' +
+        '</div>' +
+        '<figure class="proj-visual" style="margin:0">' +
+        '<div class="pv-caption"><span>' + esc(p.diagramLabel) + '</span><span>SVG SCHEMATIC</span></div>' +
+        p.svg +
+        '</figure>' +
+        '</article>'
+      );
+    }).join("");
+  }
+  renderProjects("all");
+
+  $$("#proj-filters .f-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      $$("#proj-filters .f-btn").forEach(function (b) {
+        var on = b === btn;
+        b.classList.toggle("is-active", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      renderProjects(btn.dataset.filter);
+    });
+  });
 
   var csDialog = $("#cs-dialog");
   var csBody = $("#cs-body");
   var csKicker = $("#cs-kicker");
   var csClose = $("#cs-close");
 
-  function openCaseById(id) {
-    var c = CASES.filter(function (x) { return x.id === id; })[0];
-    if (!c || !csDialog || !csBody) return;
-    if (csKicker) csKicker.textContent = c.kicker;
+  function openCase(id) {
+    var p = PROJECTS.filter(function (x) { return x.id === id; })[0];
+    if (!p || !csDialog || !csBody) return;
+    if (csKicker) csKicker.textContent = p.num + " · " + p.type.toUpperCase();
     csBody.innerHTML =
-      '<h2 id="cs-title">' + esc(c.title) + '</h2>' +
-      '<p class="cs-lead">' + esc(c.summary) + '</p>' +
-      '<div class="exp-tags" style="margin-bottom:14px">' + c.stack.map(function (s) { return '<span class="tag">' + esc(s) + '</span>'; }).join("") + '</div>' +
-      '<div class="case-art" style="border-radius:12px;border:1px solid var(--border);margin-bottom:14px">' + c.svg + '</div>' +
-      '<div class="cs-grid">' +
-      '<div class="cs-box"><h4>Problem</h4><p>' + esc(c.problem) + '</p></div>' +
-      '<div class="cs-box"><h4>Architecture</h4><p>' + esc(c.architecture) + '</p></div>' +
+      '<h2 id="cs-title">' + esc(p.title) + '</h2>' +
+      '<p class="dlg-lead">' + esc(p.desc) + '</p>' +
+      '<div class="mono-tags" style="margin-bottom:16px">' + p.stack.map(function (s) { return '<span class="m-tag">' + esc(s) + '</span>'; }).join("") + '</div>' +
+      '<div class="proj-visual" style="margin-bottom:16px"><div class="pv-caption"><span>' + esc(p.diagramLabel) + '</span><span>' + esc(p.outcome) + '</span></div>' + p.svg + '</div>' +
+      '<div class="dlg-cols">' +
+      '<div class="dlg-block"><h4>Architecture</h4><p>' + esc(p.architecture) + '</p></div>' +
+      '<div class="dlg-block"><h4>Engineering Challenge</h4><p>' + esc(p.challenge) + '</p></div>' +
       '</div>' +
-      '<div class="cs-box" style="margin-bottom:12px"><h4>Key Engineering Decisions</h4><ul>' +
-      c.decisions.map(function (d) { return '<li>' + esc(d) + '</li>'; }).join("") +
+      '<div class="dlg-block" style="margin-bottom:14px"><h4>Implementation Details</h4><ul>' +
+      p.implementation.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("") +
       '</ul></div>' +
-      '<div class="cs-box"><h4>Verified Outcome</h4><p style="color:var(--emerald);font-weight:500">' + esc(c.outcome) + '</p></div>';
+      '<div class="dlg-block"><h4>Verified Outcome</h4><p style="color:var(--status-ok);font-weight:500">' + esc(p.outcome) + '</p></div>';
     if (csDialog.showModal) csDialog.showModal();
   }
 
-  $$("[data-open-case]").forEach(function (btn) {
-    btn.addEventListener("click", function () { openCaseById(btn.dataset.openCase); });
-  });
+  if (projectsList) {
+    projectsList.addEventListener("click", function (e) {
+      var b = e.target && e.target.closest ? e.target.closest("[data-open-case]") : null;
+      if (b) openCase(b.getAttribute("data-open-case"));
+    });
+  }
   if (csClose && csDialog) csClose.addEventListener("click", function () { csDialog.close(); });
   if (csDialog) csDialog.addEventListener("click", function (e) { if (e.target === csDialog) csDialog.close(); });
 
   /* -------------------------------------------------------------------------
-     01. MICROSERVICES PLAYGROUND
+     4. ARCHITECTURE PLAYGROUND
      ------------------------------------------------------------------------- */
-  var ms = {
-    selected: "gateway",
-    feedMode: "healthy",
-    registryMode: "up",
-    cbState: "CLOSED", // CLOSED | OPEN | HALF-OPEN
-    claimsFlag: "on",
-    claimsHistory: "clean",
-    ragDim: "1024",
-    reqs: 0,
-    fails: 0,
-    fallbacks: 0,
-    recent: [],
-    logs: ["[BOOT] API Gateway & Service Discovery online.", "[POLICY] Circuit breaker CLOSED (trip: 3 consecutive failures)."]
+  var ARCH_DATA = {
+    client: {
+      kicker: "COMPONENT 01 / CONSUMER",
+      title: "Client Layer",
+      desc: "Web UI (Angular) and API consumers interacting strictly over HTTPS REST contracts without coupling to internal service topologies.",
+      points: [
+        "Issues authenticated REST requests to the API Gateway.",
+        "Receives predictable JSON payloads and explicit HTTP status codes.",
+        "Shielded from internal service discovery, retries, and database schemas."
+      ],
+      meta: "Connected: API Gateway · Related work: Angular UI (Infosys & Twitter Clone)",
+      edges: ["edge-client-gw"]
+    },
+    gateway: {
+      kicker: "COMPONENT 02 / EDGE",
+      title: "API Gateway",
+      desc: "Single entry point handling dynamic routing, service discovery lookups, feature-flag routing, and circuit breaker protection before traffic reaches backend services.",
+      points: [
+        "Routes requests dynamically to healthy Spring Boot service instances.",
+        "Applies authentication checks and circuit breaker isolation against cascading failures.",
+        "Evaluates feature flags so new endpoints roll out alongside existing flows."
+      ],
+      meta: "Connected: Client ↔ Spring Boot Services · Related work: Twitter Clone, Northwestern Mutual",
+      edges: ["edge-client-gw", "edge-gw-svc"]
+    },
+    services: {
+      kicker: "COMPONENT 03 / CORE BACKEND",
+      title: "Spring Boot Services",
+      desc: "Domain services implementing business rules, REST endpoints, claims payment-readiness checks, benefit balance math, and Spring AI / RAG orchestration.",
+      points: [
+        "Executes payment-readiness checks and SQL benefit deductions in Java.",
+        "Coordinates relational persistence, async event publishing, and sanitized external calls.",
+        "Verified via automated JUnit and Mockito tests in CI/CD pipelines."
+      ],
+      meta: "Connected: API Gateway, Database, Message Broker, External API",
+      edges: ["edge-gw-svc", "edge-svc-db", "edge-svc-broker", "edge-svc-ext"]
+    },
+    database: {
+      kicker: "COMPONENT 04 / PERSISTENCE",
+      title: "Database (SQL & Vector)",
+      desc: "Relational persistence across MySQL, MariaDB (including vector similarity search for RAG), and MS SQL Server for transactional state and claim balances.",
+      points: [
+        "Stores authoritative claim history and benefit deduction ledgers.",
+        "Hosts aligned 1024-dim medical embeddings in MariaDB for semantic retrieval.",
+        "Guards transactional integrity for days and payout balance updates."
+      ],
+      meta: "Connected: Spring Boot Services · Related work: Northwestern Mutual, HealthAssist AI",
+      edges: ["edge-svc-db"]
+    },
+    broker: {
+      kicker: "COMPONENT 05 / ASYNC PATTERN",
+      title: "Message Broker",
+      desc: "Illustrative asynchronous decoupling boundary separating slow downstream tasks (document ingestion, notifications, retries) from synchronous API latency.",
+      points: [
+        "Buffers events published by Spring Boot services so HTTP threads stay responsive.",
+        "Supports retries and dead-letter handling for transient downstream outages.",
+        "Included as a reference distributed-systems pattern (not listed as a prior production tool)."
+      ],
+      meta: "Connected: Spring Boot Services → External API (reference pattern)",
+      edges: ["edge-svc-broker", "edge-broker-ext"]
+    },
+    external: {
+      kicker: "COMPONENT 06 / INTEGRATION BOUNDARY",
+      title: "External API",
+      desc: "Third-party integration boundary such as scanned-invoice OCR or LLM inference endpoints, wrapped behind input sanitization, timeouts, and fallbacks.",
+      points: [
+        "Validates and sanitizes outbound prompts and inputs before leaving the VPC.",
+        "Isolated behind timeouts and circuit breakers so provider slowdowns don’t stall core APIs.",
+        "Feeds structured responses back into Spring Boot orchestration or async queues."
+      ],
+      meta: "Connected: Spring Boot Services & Message Broker · Related work: HealthAssist AI / Claims",
+      edges: ["edge-svc-ext", "edge-broker-ext"]
+    }
   };
 
-  var SVC_INFO = {
-    client: { kicker: "EDGE CLIENT", title: "Angular UI Client", desc: "Consumes Spring Boot REST APIs through the API Gateway. Built end-to-end UI components during Infosys full-stack training and in the Twitter Clone project." },
-    registry: { kicker: "SERVICE DISCOVERY", title: "Dynamic Registry", desc: "Tracks live instances for dynamic routing and load balancing. When degraded, gateway falls back to cached routes while warning operators." },
-    gateway: { kicker: "NODE INSPECTOR · GATEWAY", title: "API Gateway & Circuit Breaker", desc: "Central edge router handling authentication, dynamic routing, and circuit breaker protection (CLOSED -> OPEN -> HALF-OPEN) to stop cascading failures." },
-    auth: { kicker: "SECURITY SERVICE", title: "Auth Service", desc: "Validates caller identity and authentication tokens before forwarding requests to protected backend resources." },
-    feed: { kicker: "DISTRIBUTED WORKLOAD", title: "Feed / Post Service", desc: "Microservice backing social feed & persistence. Inject faults here to watch the Gateway trip OPEN and return fast fallback responses." },
-    claims: { kicker: "INFOSYS · NORTHWESTERN MUTUAL", title: "Claims Readiness Engine", desc: "Evaluates scanned care invoices using payment history, feature flags (new-api-v2), and SQL benefit balance checks. Toggle controls below." },
-    mariadb: { kicker: "PERSISTENCE & VECTOR STORE", title: "MariaDB (SQL + 1024-dim Vectors)", desc: "Stores relational claim balances and HealthAssist AI medical embeddings. Toggle 1536 vs 1024 to reproduce the dimension mismatch fix." }
+  var FLOW_TRACES = {
+    sync: {
+      edges: ["edge-client-gw", "edge-gw-svc", "edge-svc-db"],
+      nodes: ["client", "gateway", "services", "database"],
+      text: "[SYNC API TRACE]\n1. Client   → HTTPS POST /api/claims/readiness\n2. Gateway  → Auth verified · Flag gate evaluated\n3. Services → Payment history + balance SQL check\n4. Database → Committed row · HTTP 200 AUTO_PAY"
+    },
+    async: {
+      edges: ["edge-client-gw", "edge-gw-svc", "edge-svc-broker", "edge-broker-ext"],
+      nodes: ["client", "gateway", "services", "broker", "external"],
+      text: "[ASYNC EVENT TRACE — reference pattern]\n1. Client   → Accepted HTTP 202 (fast ack)\n2. Services → Publishes event to Message Broker\n3. Broker   → Queues with retry/backoff policy\n4. External → Consumed independently off request thread"
+    },
+    external: {
+      edges: ["edge-client-gw", "edge-gw-svc", "edge-svc-db", "edge-svc-ext"],
+      nodes: ["client", "gateway", "services", "database", "external"],
+      text: "[EXTERNAL API / RAG TRACE]\n1. Services → Input sanitizer strips unsafe tokens\n2. Database → MariaDB 1024-dim vector lookup (top-k)\n3. External → Augmented prompt sent with timeout guard\n4. Services → Grounded answer returned via REST"
+    }
   };
 
-  function pushMsLog(line) {
-    ms.logs.unshift(line);
-    if (ms.logs.length > 14) ms.logs.pop();
-  }
+  var activeComp = "gateway";
+  var activeFlow = null;
 
-  function updateInspector() {
-    var info = SVC_INFO[ms.selected] || SVC_INFO.gateway;
-    if ($("#insp-kicker")) $("#insp-kicker").textContent = info.kicker;
-    if ($("#insp-title")) $("#insp-title").textContent = info.title;
-    if ($("#insp-desc")) $("#insp-desc").textContent = info.desc;
+  function renderArch() {
+    var d = ARCH_DATA[activeComp] || ARCH_DATA.gateway;
+    if ($("#insp-kicker")) $("#insp-kicker").textContent = d.kicker;
+    if ($("#insp-title")) $("#insp-title").textContent = d.title;
+    if ($("#insp-desc")) $("#insp-desc").textContent = d.desc;
+    if ($("#insp-list")) $("#insp-list").innerHTML = d.points.map(function (pt) { return "<li>" + esc(pt) + "</li>"; }).join("");
+    if ($("#insp-meta")) $("#insp-meta").textContent = d.meta;
 
-    var cBox = $("#insp-claims-box");
-    var dBox = $("#insp-db-box");
-    if (cBox) cBox.hidden = ms.selected !== "claims";
-    if (dBox) dBox.hidden = ms.selected !== "mariadb";
-
-    var cOut = $("#insp-claims-out");
-    if (cOut) {
-      if (ms.claimsHistory === "ineligible") cOut.textContent = "Decision: HOLD_REVIEW (422) · routed to manual review";
-      else if (ms.claimsFlag === "off") cOut.textContent = "Decision: LEGACY_FLOW (200) · existing flow preserved";
-      else cOut.textContent = "Decision: AUTO_PAY (200) · new-api-v2 active";
-    }
-    var dOut = $("#insp-db-out");
-    if (dOut) {
-      dOut.textContent = ms.ragDim === "1024"
-        ? "Semantic retrieval score: 0.91 (1024 == 1024 aligned)"
-        : "Dimension mismatch! Score collapsed to 0.11 (1536 != 1024)";
-    }
-
-    $$(".svc-node").forEach(function (g) {
-      g.classList.toggle("is-selected", g.getAttribute("data-svc") === ms.selected);
+    $$(".arch-node").forEach(function (g) {
+      var id = g.getAttribute("data-comp");
+      g.classList.toggle("is-selected", id === activeComp);
+      g.classList.toggle("is-hop", Boolean(activeFlow && FLOW_TRACES[activeFlow].nodes.indexOf(id) !== -1 && id !== activeComp));
     });
-  }
-
-  function syncSvgColors() {
-    var cbCol = ms.cbState === "CLOSED" ? "#34D399" : (ms.cbState === "HALF-OPEN" ? "#F59E0B" : "#F87171");
-    var feedCol = ms.feedMode === "healthy" ? "#34D399" : "#F87171";
-    var regCol = ms.registryMode === "up" ? "#34D399" : "#F59E0B";
-    var dbCol = ms.ragDim === "1024" ? "#34D399" : "#F59E0B";
-
-    if ($("#lbl-gw-state")) { $("#lbl-gw-state").textContent = ms.cbState; $("#lbl-gw-state").setAttribute("fill", cbCol); }
-    if ($("#lbl-feed")) { $("#lbl-feed").textContent = ms.feedMode === "healthy" ? "HEALTHY · 32ms" : "FAULT · TIMEOUT"; $("#lbl-feed").setAttribute("fill", feedCol); }
-    if ($("#lbl-registry")) { $("#lbl-registry").textContent = ms.registryMode === "up" ? "UP · 4 nodes" : "DEGRADED · CACHE"; $("#lbl-registry").setAttribute("fill", regCol); }
-    if ($("#lbl-claims")) { $("#lbl-claims").textContent = ms.claimsFlag === "on" ? "FLAG v2: ON" : "LEGACY FLOW"; }
-    if ($("#lbl-db")) { $("#lbl-db").textContent = ms.ragDim === "1024" ? "SQL · 1024-dim" : "ERR · 1536!=1024"; $("#lbl-db").setAttribute("fill", dbCol); }
-
-    if ($("#rect-feed")) $("#rect-feed").setAttribute("stroke", feedCol);
-    if ($("#rect-registry")) $("#rect-registry").setAttribute("stroke", regCol);
-    if ($("#rect-mariadb")) $("#rect-mariadb").setAttribute("stroke", dbCol);
-    if ($("#edge-gw-feed")) {
-      $("#edge-gw-feed").setAttribute("stroke", ms.cbState === "OPEN" ? "#F59E0B" : feedCol);
-      $("#edge-gw-feed").setAttribute("stroke-dasharray", ms.cbState === "OPEN" ? "4 3" : "none");
-    }
-    if ($("#edge-gw-reg")) $("#edge-gw-reg").setAttribute("stroke", regCol);
-  }
-
-  function drawSparkline() {
-    var canvas = $("#cb-canvas");
-    if (!canvas || !canvas.getContext) return;
-    var ctx = canvas.getContext("2d");
-    var dpr = window.devicePixelRatio || 1;
-    var rect = canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : { width: 560, height: 112 };
-    var w = Math.max(260, Math.round(rect.width || 560));
-    var h = Math.max(100, Math.round(rect.height || 112));
-    canvas.width = w * dpr;
-    canvas.height = h * dpr;
-    if (ctx.setTransform) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, w, h);
-
-    ctx.strokeStyle = "rgba(148,163,184,0.16)";
-    ctx.beginPath(); ctx.moveTo(40, 26); ctx.lineTo(w - 12, 26); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(40, h - 22); ctx.lineTo(w - 12, h - 22); ctx.stroke();
-    ctx.fillStyle = "#768499";
-    ctx.font = "9.5px 'JetBrains Mono', monospace";
-    ctx.fillText("180ms", 4, 28);
-    ctx.fillText("0ms", 12, h - 20);
-
-    if (!ms.recent.length) {
-      ctx.fillStyle = "#94A3B8";
-      ctx.font = "11px 'JetBrains Mono', monospace";
-      ctx.fillText("Send a request burst to inspect latency & fallback states", 46, Math.round(h / 2) + 4);
-      return;
-    }
-    var plotW = w - 58;
-    var slot = plotW / 24;
-    ms.recent.forEach(function (r, idx) {
-      var bh = Math.max(6, Math.min(h - 46, (r.ms / 180) * (h - 46)));
-      ctx.fillStyle = r.ok ? "#34D399" : (r.fb ? "#F59E0B" : "#F87171");
-      ctx.fillRect(42 + idx * slot, h - 22 - bh, Math.max(4, slot - 3), bh);
+    $$("[data-comp-pill]").forEach(function (b) {
+      b.classList.toggle("is-active", b.getAttribute("data-comp-pill") === activeComp);
     });
-  }
 
-  function updateMsUi() {
-    var st = $("#cb-state");
-    if (st) {
-      st.textContent = "CIRCUIT: " + ms.cbState;
-      st.className = "status-chip " + (ms.cbState === "CLOSED" ? "is-ok" : (ms.cbState === "HALF-OPEN" ? "is-warn" : "is-err"));
+    var flowEdges = activeFlow ? FLOW_TRACES[activeFlow].edges : null;
+    $$(".arch-edge").forEach(function (edge) {
+      var eid = edge.id;
+      var inComp = d.edges.indexOf(eid) !== -1;
+      var inFlow = flowEdges ? flowEdges.indexOf(eid) !== -1 : false;
+      edge.classList.toggle("is-flow", inFlow);
+      edge.classList.toggle("is-active", !inFlow && inComp);
+      edge.classList.toggle("is-dim", Boolean((flowEdges && !inFlow) || (!flowEdges && !inComp)));
+    });
+
+    if ($("#arch-trace")) {
+      $("#arch-trace").textContent = activeFlow ? FLOW_TRACES[activeFlow].text : "Select a flow button above to trace request hops across the topology.";
     }
-    if ($("#cb-reqs")) $("#cb-reqs").textContent = String(ms.reqs);
-    if ($("#cb-fail")) $("#cb-fail").textContent = ms.reqs ? Math.round((ms.fails / ms.reqs) * 100) + "%" : "0%";
-    if ($("#cb-fall")) $("#cb-fall").textContent = String(ms.fallbacks);
-    if ($("#ms-log")) $("#ms-log").textContent = ms.logs.join("\n");
-    syncSvgColors();
-    updateInspector();
-    drawSparkline();
   }
 
-  function sendOneMsReq() {
-    ms.reqs += 1;
-    var ok = false, fb = false, latency = 0;
-    if (ms.cbState === "OPEN") {
-      fb = true; ms.fallbacks += 1; latency = 7;
-      pushMsLog("#" + ms.reqs + " 503 FALLBACK (OPEN circuit · fast fail 7ms)");
-    } else if (ms.feedMode === "healthy") {
-      ok = true;
-      latency = (ms.registryMode === "up" ? 24 : 58) + (ms.reqs * 11) % 19;
-      if (ms.cbState === "HALF-OPEN") {
-        ms.cbState = "CLOSED";
-        pushMsLog("#" + ms.reqs + " 200 OK (" + latency + "ms) -> Recovery probe passed! CLOSED.");
-      } else {
-        pushMsLog("#" + ms.reqs + " 200 OK via " + (ms.registryMode === "up" ? "Discovery" : "RouteCache") + " (" + latency + "ms)");
-      }
-    } else {
-      ms.fails += 1; latency = 135 + (ms.reqs * 17) % 40;
-      var last2 = ms.recent.slice(-2).filter(function (x) { return !x.ok && !x.fb; }).length;
-      if (ms.cbState === "HALF-OPEN" || last2 + 1 >= 3) {
-        ms.cbState = "OPEN"; ms.fallbacks += 1;
-        pushMsLog("#" + ms.reqs + " 500 TIMEOUT (" + latency + "ms) -> Threshold hit! OPEN.");
-      } else {
-        pushMsLog("#" + ms.reqs + " 500 FeedService timeout (" + latency + "ms)");
-      }
-    }
-    ms.recent.push({ ok: ok, fb: fb, ms: latency });
-    if (ms.recent.length > 24) ms.recent.shift();
-  }
-
-  $$(".svc-node").forEach(function (g) {
-    g.addEventListener("click", function () {
-      ms.selected = g.getAttribute("data-svc");
-      updateInspector();
+  $$(".arch-node").forEach(function (g) {
+    function pick() { activeComp = g.getAttribute("data-comp"); activeFlow = null; renderArch(); }
+    g.addEventListener("click", pick);
+    g.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); }
     });
   });
-
-  function bindSeg(ctrlName, onChange) {
-    $$('[data-ctrl="' + ctrlName + '"] .seg-btn').forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        $$('[data-ctrl="' + ctrlName + '"] .seg-btn').forEach(function (b) { b.classList.toggle("is-active", b === btn); });
-        onChange(btn.dataset.val);
-      });
+  $$("[data-comp-pill]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      activeComp = btn.getAttribute("data-comp-pill");
+      activeFlow = null;
+      renderArch();
     });
-  }
-  bindSeg("feedMode", function (v) { ms.feedMode = v; pushMsLog("[CFG] FeedService -> " + v.toUpperCase()); updateMsUi(); });
-  bindSeg("registryMode", function (v) { ms.registryMode = v; pushMsLog("[CFG] Service Discovery -> " + v.toUpperCase()); updateMsUi(); });
-  bindSeg("claimsFlag", function (v) { ms.claimsFlag = v; pushMsLog("[CLAIMS] Feature flag new-api-v2 -> " + v.toUpperCase()); updateMsUi(); });
-  bindSeg("claimsHistory", function (v) { ms.claimsHistory = v; pushMsLog("[CLAIMS] Payment history -> " + v.toUpperCase()); updateMsUi(); });
-  bindSeg("ragDim", function (v) { ms.ragDim = v; pushMsLog("[VECTOR] MariaDB query dim -> " + v + (v === "1024" ? " (ALIGNED)" : " (MISMATCH!)")); updateMsUi(); });
-
-  if ($("#ms-burst")) $("#ms-burst").addEventListener("click", function () { for (var i = 0; i < 6; i++) sendOneMsReq(); updateMsUi(); });
-  if ($("#ms-probe")) $("#ms-probe").addEventListener("click", function () {
-    if (ms.cbState === "OPEN") { ms.cbState = "HALF-OPEN"; pushMsLog("[PROBE] OPEN -> HALF-OPEN. Next request tests recovery."); updateMsUi(); }
-    else { sendOneMsReq(); updateMsUi(); }
   });
-  if ($("#ms-reset")) $("#ms-reset").addEventListener("click", function () {
-    ms.cbState = "CLOSED"; ms.reqs = 0; ms.fails = 0; ms.fallbacks = 0; ms.recent = [];
-    ms.logs = ["[RESET] Counters cleared. Circuit breaker CLOSED."];
-    updateMsUi();
+  $$("[data-flow]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var f = btn.getAttribute("data-flow");
+      activeFlow = f;
+      $$("[data-flow]").forEach(function (b) { b.classList.toggle("is-active", b === btn); });
+      renderArch();
+    });
   });
-  window.addEventListener("resize", function () { if (typeof ms !== "undefined" && ms) drawSparkline(); });
-  updateMsUi();
+  renderArch();
 
   /* -------------------------------------------------------------------------
-     02. INTERACTIVE TERMINAL
+     5. DEVELOPER TERMINAL (typing effect, history, Tab autocomplete)
      ------------------------------------------------------------------------- */
-  var termOut = $("#term-out");
+  var termLog = $("#term-log");
   var termForm = $("#term-form");
   var termInput = $("#term-input");
-  var termHistory = [];
-  var termHistIdx = -1;
-  var ALL_CMDS = ["help", "whoami", "experience", "projects", "open claims", "open twitter", "open healthassist", "open dialogue", "skills", "architecture", "edu", "certs", "contact", "theme dark", "theme light", "cv", "clear"];
+  var termHist = [];
+  var termIdx = -1;
+  var typingTimer = null;
 
-  function appendTerm(html) {
-    if (!termOut) return;
-    termOut.innerHTML += html + "\n";
-    termOut.scrollTop = termOut.scrollHeight;
+  var TERM_CMDS = ["help", "about", "projects", "skills", "experience", "education", "contact", "resume", "theme light", "theme dark", "clear", "open claims", "open twitter", "open healthassist", "open dialogue"];
+
+  function writeLine(html) {
+    if (!termLog) return;
+    termLog.innerHTML += html + "\n";
+    termLog.scrollTop = termLog.scrollHeight;
   }
 
-  function runTerminal(raw) {
-    var cmd = String(raw || "").trim();
-    if (!cmd) return;
-    termHistory.unshift(cmd);
-    termHistIdx = -1;
-    var low = cmd.toLowerCase();
-    appendTerm('<span class="t-prompt">shantanu@portfolio:~$</span> <span class="t-cmd">' + esc(cmd) + '</span>');
-
-    if (low === "clear") { termOut.innerHTML = ""; return; }
-    if (low === "help") {
-      appendTerm(
-        '<span class="t-accent">Available commands:</span>\n' +
-        '  whoami         Role, company & summary\n' +
-        '  experience     Infosys (Northwestern Mutual) & Piyush IT\n' +
-        '  projects       List engineering case studies\n' +
-        '  open &lt;id&gt;      claims | twitter | healthassist | dialogue\n' +
-        '  skills         Core stack across 6 domains\n' +
-        '  architecture   ASCII microservices + RAG overview\n' +
-        '  edu            Degrees & CGPA\n' +
-        '  certs          Certifications & TA leadership\n' +
-        '  contact        Phone, email, LinkedIn\n' +
-        '  theme &lt;mode&gt;   dark | light\n' +
-        '  cv             Download 1-page PDF resume\n' +
-        '  clear          Reset terminal screen'
-      );
-    } else if (low === "whoami") {
-      appendTerm(
-        '<span class="t-accent">Shantanu Prashant Warkari</span> — Digital Specialist Engineer @ Infosys Ltd.\n' +
-        'Focus   : Java, Spring Boot, REST APIs, Microservices, SQL, CI/CD, Spring AI / RAG\n' +
-        'Client  : Northwestern Mutual (US Life Insurance Claims Automation)\n' +
-        'Degrees : M.Tech COEP (8.10) · B.E. SPPU (8.70)'
-      );
-    } else if (low === "experience") {
-      appendTerm(
-        '<span class="t-accent">[Dec 2025 – Present] Digital Specialist Engineer — Infosys Ltd.</span>\n' +
-        '  Client: Northwestern Mutual (Insurance Claims Automation)\n' +
-        '  • Payment-readiness checks in Spring Boot from claim payment history\n' +
-        '  • New REST API integrated behind a feature flag (existing flow safe)\n' +
-        '  • Fixed Java/SQL benefit balance deductions (days & amounts)\n' +
-        '<span class="t-accent">[Aug 2021 – Oct 2022] Junior Data Scientist — Piyush IT Services</span>\n' +
-        '  • Python/SQL pipelines reducing manual effort by 50%\n' +
-        '  • Power BI dashboards & forecasting/segmentation ML models'
-      );
-    } else if (low === "projects" || low === "ls") {
-      appendTerm(
-        '  <span class="t-accent">claims</span>        Northwestern Mutual Claims Automation  [PROD]\n' +
-        '  <span class="t-accent">twitter</span>       Twitter Clone Microservices Platform   [80%+ COV]\n' +
-        '  <span class="t-accent">healthassist</span>  HealthAssist AI (Spring AI + MariaDB)  [1536→1024]\n' +
-        '  <span class="t-accent">dialogue</span>      Task-Oriented Dialogue (BERT/T5/BART)  [+20% TASK]\n' +
-        '<span class="t-muted">Tip: run "open healthassist" or "open twitter" to launch case study modal.</span>'
-      );
-    } else if (low.indexOf("open ") === 0) {
-      var target = low.slice(5).trim();
-      var map = { claims: "claims-automation", twitter: "twitter-clone", healthassist: "healthassist-ai", dialogue: "dialogue-system" };
-      if (map[target]) {
-        openCaseById(map[target]);
-        appendTerm('<span class="t-accent">Opening case study modal:</span> ' + esc(target));
-      } else {
-        appendTerm('<span class="t-warn">Unknown case study.</span> Try: open claims | open twitter | open healthassist | open dialogue');
-      }
-    } else if (low.indexOf("skills") === 0) {
-      appendTerm(
-        '  Languages : Java, Python, SQL\n' +
-        '  Backend   : Spring Boot, REST APIs, Microservices, API Gateway, Service Discovery, Circuit Breaker, Feature Flags, Spring AI\n' +
-        '  Databases : MySQL, MariaDB (Vector Search), MS SQL Server\n' +
-        '  Frontend  : Angular\n' +
-        '  CI/CD     : Git, GitLab, Jenkins, Docker, JUnit, Mockito\n' +
-        '  AI / ML   : LLMs, RAG, NLP, BERT, T5, BART, Power BI, Data Pipelines'
-      );
-    } else if (low === "architecture") {
-      appendTerm(
-        '  [Angular UI] ──► [API Gateway + Circuit Breaker] ◄──► [Service Discovery]\n' +
-        '                          │\n' +
-        '         ┌────────────────┼────────────────┐\n' +
-        '         ▼                ▼                ▼\n' +
-        '    [Auth Svc]       [Feed Svc]     [Claims Engine · Flag v2]\n' +
-        '                          └──────► [MariaDB · SQL + 1024-dim Vectors]'
-      );
-    } else if (low === "edu") {
-      appendTerm('  M.Tech  COEP Technological University      2022–2024  CGPA 8.10\n  B.E.    Savitribai Phule Pune University   2017–2021  CGPA 8.70');
-    } else if (low === "certs") {
-      appendTerm('  • NPTEL Certification in DBMS\n  • British Airways (Forage)\n  • Deloitte (Forage)\n  • Teaching Assistant, COEP · Led team of 4 · Mentored 20+ students');
-    } else if (low === "contact") {
-      appendTerm('  Phone    : +91 7769927262\n  Email    : shantanuwarkari777@gmail.com\n  LinkedIn : linkedin.com/in/shantanu-warkari');
-    } else if (low === "theme dark" || low === "theme light") {
-      var mode = low.split(" ")[1];
-      applyTheme(mode, true, true);
-      appendTerm('Switched theme to <span class="t-accent">' + mode + '</span>.');
-    } else if (low === "cv") {
-      appendTerm('<span class="t-accent">Downloading Shantanu_Warkari_CV.pdf ...</span>');
-      window.location.href = "Shantanu_Warkari_CV.pdf";
-    } else {
-      appendTerm('<span class="t-warn">command not found:</span> ' + esc(cmd) + ' — type <span class="t-accent">help</span> for available commands.');
+  function writeLinesAnimated(lines) {
+    if (!termLog) return;
+    if (typingTimer) { clearInterval(typingTimer); typingTimer = null; }
+    if (reducedMotion()) {
+      lines.forEach(writeLine);
+      return;
+    }
+    var i = 0;
+    writeLine(lines[i++]);
+    if (i < lines.length) {
+      typingTimer = setInterval(function () {
+        if (i >= lines.length) { clearInterval(typingTimer); typingTimer = null; return; }
+        writeLine(lines[i++]);
+      }, 36);
     }
   }
 
-  if (termOut) {
-    appendTerm('<span class="t-muted">Obsidian Blueprint Shell v1.0 · Shantanu Warkari Engineering Portfolio</span>');
-    runTerminal("whoami");
+  function execCmd(raw) {
+    var cmd = String(raw || "").trim();
+    if (!cmd) return;
+    termHist.unshift(cmd);
+    termIdx = -1;
+    var low = cmd.toLowerCase();
+    writeLine('<span class="t-prompt">shantanu@backend:~$</span> <span class="t-cmd">' + esc(cmd) + '</span>');
+
+    if (low === "clear") {
+      if (typingTimer) { clearInterval(typingTimer); typingTimer = null; }
+      termLog.innerHTML = "";
+      return;
+    }
+    if (low === "help") {
+      writeLinesAnimated([
+        '<span class="t-head">Commands</span>',
+        '  about          Profile summary &amp; current role',
+        '  experience     Infosys (Northwestern Mutual) &amp; Piyush IT Services',
+        '  projects       Selected engineering case studies',
+        '  open &lt;id&gt;      claims | twitter | healthassist | dialogue',
+        '  skills         Technical skills grouped by category',
+        '  education      Degrees, TA role &amp; certifications',
+        '  contact        Email, phone, GitHub &amp; LinkedIn',
+        '  resume         Download Shantanu_Warkari_CV.pdf',
+        '  theme &lt;mode&gt;   light | dark',
+        '  clear          Clear terminal output'
+      ]);
+    } else if (low === "about" || low === "whoami") {
+      writeLinesAnimated([
+        '<span class="t-head">Shantanu Prashant Warkari</span> — Java Backend Engineer',
+        'Current  : Digital Specialist Engineer @ Infosys Ltd. (Dec 2025 – Present)',
+        'Client   : Northwestern Mutual — Insurance Claims Automation',
+        'Focus    : Spring Boot, REST APIs, Microservices, SQL, CI/CD, Spring AI / RAG',
+        'Academic : M.Tech COEP (8.10) · B.E. SPPU (8.70)'
+      ]);
+    } else if (low === "experience") {
+      writeLinesAnimated([
+        '<span class="t-head">Dec 2025 – Present · Digital Specialist Engineer, Infosys Ltd.</span>',
+        '  Client: Northwestern Mutual (Insurance Claims Automation)',
+        '  - Automated payment-readiness checks in Spring Boot from claim history',
+        '  - Integrated new REST API behind a feature flag (existing flow preserved)',
+        '  - Resolved Java &amp; SQL benefit balance calculation defects',
+        '<span class="t-head">Aug 2021 – Oct 2022 · Junior Data Scientist, Piyush IT Services</span>',
+        '  - Built Python/SQL data pipelines cutting manual effort by 50%',
+        '  - Created Power BI dashboards and forecasting/segmentation ML models'
+      ]);
+    } else if (low === "projects" || low === "ls") {
+      writeLinesAnimated([
+        '  <span class="t-ok">claims</span>        Northwestern Mutual Claims Automation  [PROD]',
+        '  <span class="t-ok">twitter</span>       Twitter Clone Microservices Platform   [80%+ COV]',
+        '  <span class="t-ok">healthassist</span>  HealthAssist AI (Spring AI + MariaDB)  [1536→1024]',
+        '  <span class="t-ok">dialogue</span>      Task-Oriented Dialogue (BERT/T5/BART)  [+20% TASK]',
+        '<span class="t-muted">Hint: run "open claims" or "open healthassist" for full breakdown.</span>'
+      ]);
+    } else if (low.indexOf("open ") === 0) {
+      var id = low.slice(5).trim();
+      var map = { claims: "claims-automation", twitter: "twitter-clone", healthassist: "healthassist-ai", dialogue: "dialogue-system" };
+      if (map[id]) {
+        openCase(map[id]);
+        writeLine('<span class="t-ok">Opened case study:</span> ' + esc(id));
+      } else {
+        writeLine('<span class="t-warn">Unknown id.</span> Use: claims | twitter | healthassist | dialogue');
+      }
+    } else if (low === "skills") {
+      writeLinesAnimated([
+        '  Backend   : Spring Boot, REST APIs, Microservices, API Gateway, Service Discovery, Circuit Breaker, Feature Flags, Spring AI',
+        '  Languages : Java, Python, SQL',
+        '  Databases : MySQL, MariaDB, MariaDB Vector Search, MS SQL Server',
+        '  Infra     : Docker, Jenkins, CI/CD',
+        '  Tools     : Git, GitLab, JUnit, Mockito, Angular, Power BI',
+        '  Concepts  : API Contracts, Fault Tolerance, Data Pipelines, Input Sanitization, RAG / LLMs, NLP'
+      ]);
+    } else if (low === "education" || low === "edu") {
+      writeLinesAnimated([
+        '  2022–2024  M.Tech  COEP Technological University       CGPA 8.10 (TA)',
+        '  2017–2021  B.E.    Savitribai Phule Pune University    CGPA 8.70',
+        '  Certs    : NPTEL DBMS · British Airways (Forage) · Deloitte (Forage)'
+      ]);
+    } else if (low === "contact") {
+      writeLinesAnimated([
+        '  Email    : shantanuwarkari777@gmail.com',
+        '  Phone    : +91 7769927262',
+        '  GitHub   : https://github.com/shantanu154',
+        '  LinkedIn : https://www.linkedin.com/in/shantanu-warkari'
+      ]);
+    } else if (low === "resume" || low === "cv") {
+      writeLine('<span class="t-ok">Downloading Shantanu_Warkari_CV.pdf ...</span>');
+      window.location.href = "Shantanu_Warkari_CV.pdf";
+    } else if (low === "theme light" || low === "theme dark") {
+      var mode = low.split(" ")[1];
+      applyTheme(mode, true, true);
+      writeLine('Switched color theme to <span class="t-head">' + mode + '</span>.');
+    } else {
+      writeLine('<span class="t-warn">Command not found:</span> ' + esc(cmd) + ' — run <span class="t-head">help</span>.');
+    }
+  }
+
+  if (termLog) {
+    writeLine('<span class="t-muted">Shantanu Warkari · Backend Engineering Shell</span>');
+    execCmd("about");
   }
   if (termForm && termInput) {
     termForm.addEventListener("submit", function (e) {
       e.preventDefault();
       var v = termInput.value;
       termInput.value = "";
-      runTerminal(v);
+      execCmd(v);
     });
     termInput.addEventListener("keydown", function (e) {
-      if (e.key === "ArrowUp" && termHistory.length) {
+      if (e.key === "ArrowUp" && termHist.length) {
         e.preventDefault();
-        termHistIdx = Math.min(termHistory.length - 1, termHistIdx + 1);
-        termInput.value = termHistory[termHistIdx];
+        termIdx = Math.min(termHist.length - 1, termIdx + 1);
+        termInput.value = termHist[termIdx];
       } else if (e.key === "ArrowDown") {
         e.preventDefault();
-        termHistIdx = Math.max(-1, termHistIdx - 1);
-        termInput.value = termHistIdx >= 0 ? termHistory[termHistIdx] : "";
+        termIdx = Math.max(-1, termIdx - 1);
+        termInput.value = termIdx >= 0 ? termHist[termIdx] : "";
       } else if (e.key === "Tab") {
         var cur = termInput.value.trim().toLowerCase();
-        var hit = ALL_CMDS.filter(function (c) { return c.indexOf(cur) === 0; })[0];
+        var hit = TERM_CMDS.filter(function (c) { return c.indexOf(cur) === 0; })[0];
         if (hit) { e.preventDefault(); termInput.value = hit; }
       }
     });
   }
-  $$("[data-cmd-run]").forEach(function (btn) {
-    btn.addEventListener("click", function () { runTerminal(btn.dataset.cmdRun); });
+  $$("[data-term-cmd]").forEach(function (b) {
+    b.addEventListener("click", function () { execCmd(b.getAttribute("data-term-cmd")); });
   });
 
   /* -------------------------------------------------------------------------
-     03. EXPANDABLE EXPERTISE CARDS
+     6. TECHNICAL EXPERTISE (6 Categories · Typography-Led)
      ------------------------------------------------------------------------- */
-  var EXPERTISE = [
-    {
-      id: "java-spring", idx: "01 · CORE BACKEND", title: "Java & Spring Boot Services",
-      summary: "Production REST services, claims eligibility rules, and clean API contracts.",
-      tags: ["Java", "Spring Boot", "REST APIs", "Feature Flags"],
-      points: [
-        "Automated payment-readiness checks from claim payment history at Infosys (Northwestern Mutual).",
-        "Integrated new REST APIs behind feature flags to preserve existing flows during rollout.",
-        "Built Spring Boot APIs integrated cleanly with Angular front ends."
-      ],
-      where: "Infosys · Twitter Clone · HealthAssist AI"
-    },
-    {
-      id: "microservices", idx: "02 · DISTRIBUTED SYSTEMS", title: "Microservices & Resilience",
-      summary: "Fault-isolated distributed topologies with dynamic routing and fallbacks.",
-      tags: ["Microservices", "API Gateway", "Service Discovery", "Circuit Breaker"],
-      points: [
-        "Implemented API Gateway and service discovery for dynamic routing and load balancing.",
-        "Applied circuit breaker patterns to stop cascading downstream failures.",
-        "Designed modular service boundaries separating auth, feed, and persistence."
-      ],
-      where: "Twitter Clone · Infosys Foundations"
-    },
-    {
-      id: "databases", idx: "03 · DATA & CORRECTNESS", title: "SQL, Databases & ETL",
-      summary: "Relational accuracy, benefit balance debugging, vector stores, and Python ETL.",
-      tags: ["SQL", "MySQL", "MariaDB", "MS SQL Server", "MariaDB Vector Search", "Python", "Data Pipelines"],
-      points: [
-        "Resolved Java & SQL benefit calculation defects so days and amounts deduct accurately.",
-        "Built Python/SQL data pipelines at Piyush IT Services reducing manual effort by 50%.",
-        "Integrated MariaDB vector search for grounded semantic retrieval."
-      ],
-      where: "Northwestern Mutual · Piyush IT · HealthAssist AI"
-    },
-    {
-      id: "cicd", idx: "04 · QUALITY & DELIVERY", title: "CI/CD, Containers & Testing",
-      summary: "Automated build pipelines, containerization, and high-coverage unit testing.",
-      tags: ["Git", "GitLab", "Jenkins", "CI/CD", "Docker", "JUnit", "Mockito"],
-      points: [
-        "Built a Jenkins CI/CD pipeline achieving 80%+ test coverage with JUnit and Mockito.",
-        "Day-to-day enterprise delivery using Git, GitLab, and Docker."
-      ],
-      where: "Infosys · Twitter Clone"
-    },
-    {
-      id: "ai-rag", idx: "05 · APPLIED AI", title: "Spring AI, RAG & NLP",
-      summary: "Dimension-aligned vector search, prompt guardrails, and transformer pipelines.",
-      tags: ["Spring AI", "LLMs", "RAG", "NLP", "BERT", "T5", "BART"],
-      points: [
-        "Resolved MariaDB embedding dimension mismatch (1536 vs 1024) in HealthAssist AI.",
-        "Built input sanitization, prompt augmentation, and session-based multi-user memory.",
-        "Improved dialogue task completion by 20% with modular NLU/NLG + vector retrieval."
-      ],
-      where: "HealthAssist AI · Dialogue System · Infosys"
-    },
-    {
-      id: "frontend-bi", idx: "06 · FULL-STACK & ANALYTICS", title: "Angular UI & BI Reporting",
-      summary: "Front-end API integration, stakeholder dashboards, and predictive ML basics.",
-      tags: ["Angular", "Power BI", "Forecasting & Segmentation"],
-      points: [
-        "Built Angular UI components integrating directly with Spring Boot microservices.",
-        "Delivered Power BI dashboards for real-time stakeholder insights and ML segmentation models."
-      ],
-      where: "Twitter Clone · Piyush IT Services"
-    }
+  var SKILL_CATS = [
+    { num: "01", name: "Backend Engineering", items: ["Spring Boot", "REST APIs", "Microservices", "API Gateway", "Service Discovery", "Circuit Breaker", "Feature Flags", "Spring AI"] },
+    { num: "02", name: "Programming Languages", items: ["Java", "Python", "SQL"] },
+    { num: "03", name: "Databases", items: ["MySQL", "MariaDB", "MariaDB Vector Search", "MS SQL Server"] },
+    { num: "04", name: "Infrastructure", items: ["Docker", "Jenkins", "CI/CD"] },
+    { num: "05", name: "Development Tools", items: ["Git", "GitLab", "JUnit", "Mockito", "Angular", "Power BI"] },
+    { num: "06", name: "Software Engineering Concepts", items: ["API Contract Design", "Fault Tolerance", "Safe Feature-Flagged Rollouts", "Data Pipelines", "Input Sanitization", "Session Memory", "LLMs & RAG", "NLP (BERT, T5, BART)", "Forecasting & Segmentation"] }
   ];
 
-  var expGrid = $("#expertise-grid");
-  var openExp = { "java-spring": true };
-  var skillQuery = "";
-
-  function renderExpertise() {
-    if (!expGrid) return;
-    var q = skillQuery.trim().toLowerCase();
-    var hits = 0;
-    var html = EXPERTISE.map(function (item) {
-      var blob = (item.title + " " + item.summary + " " + item.tags.join(" ") + " " + item.points.join(" ")).toLowerCase();
-      var visible = !q || blob.indexOf(q) !== -1;
-      if (visible) hits += 1;
-      var isOpen = q ? visible : Boolean(openExp[item.id]);
+  var skillsTable = $("#skills-table");
+  var skillSearch = $("#skill-search");
+  function renderSkills(q) {
+    if (!skillsTable) return;
+    var query = (q || "").trim().toLowerCase();
+    var rows = SKILL_CATS.map(function (cat) {
+      var anyHit = !query || cat.name.toLowerCase().indexOf(query) !== -1 || cat.items.some(function (it) { return it.toLowerCase().indexOf(query) !== -1; });
       return (
-        '<article class="bento-tile exp-card' + (isOpen ? ' is-open' : '') + '"' + (visible ? '' : ' hidden') + '>' +
-        '<button type="button" class="exp-trigger" data-exp-id="' + item.id + '" aria-expanded="' + (isOpen ? 'true' : 'false') + '">' +
-        '<div class="exp-top"><span class="exp-idx">' + esc(item.idx) + '</span><span class="exp-caret" aria-hidden="true">+</span></div>' +
-        '<h3>' + esc(item.title) + '</h3>' +
-        '<p class="exp-summary">' + esc(item.summary) + '</p>' +
-        '<div class="exp-tags">' + item.tags.map(function (t) {
-          var match = q && t.toLowerCase().indexOf(q) !== -1;
-          return '<span class="tag' + (match ? ' is-match' : '') + '">' + esc(t) + '</span>';
-        }).join("") + '</div>' +
-        '</button>' +
-        '<div class="exp-panel"' + (isOpen ? '' : ' hidden') + '>' +
-        '<ul class="exp-list">' + item.points.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join("") + '</ul>' +
-        '<span class="exp-where">Applied: ' + esc(item.where) + '</span>' +
-        '</div></article>'
+        '<div class="skill-row"' + (anyHit ? '' : ' hidden') + '>' +
+        '<div class="skill-cat"><span>' + cat.num + '</span>' + esc(cat.name) + '</div>' +
+        '<div class="skill-items">' +
+        cat.items.map(function (it) {
+          var hit = query && it.toLowerCase().indexOf(query) !== -1;
+          return '<span class="skill-item' + (hit ? ' is-match' : '') + '">' + esc(it) + '</span>';
+        }).join("") +
+        '</div></div>'
       );
     }).join("");
-    expGrid.innerHTML = html;
-    if ($("#skill-status")) {
-      $("#skill-status").textContent = q
-        ? ("Showing " + hits + " matching expertise card" + (hits === 1 ? "" : "s") + ' for "' + skillQuery.trim() + '"')
-        : "6 expandable capability cards · click any card to inspect engineering practices";
-    }
+    skillsTable.innerHTML = rows;
   }
-
-  if (expGrid) {
-    expGrid.addEventListener("click", function (e) {
-      var btn = e.target && e.target.closest ? e.target.closest("[data-exp-id]") : null;
-      if (btn) {
-        var id = btn.getAttribute("data-exp-id");
-        openExp[id] = !openExp[id];
-        renderExpertise();
-      }
-    });
-  }
-  var expToggleAll = $("#exp-toggle-all");
-  var allExpanded = false;
-  if (expToggleAll) {
-    expToggleAll.addEventListener("click", function () {
-      allExpanded = !allExpanded;
-      EXPERTISE.forEach(function (item) { openExp[item.id] = allExpanded; });
-      expToggleAll.textContent = allExpanded ? "Collapse All" : "Expand All";
-      renderExpertise();
-    });
-  }
-  var toolSearch = $("#tool-search");
-  if (toolSearch) {
-    toolSearch.addEventListener("input", function () {
-      skillQuery = toolSearch.value;
-      renderExpertise();
-    });
-  }
-  $$("[data-jump-skill]").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      var q = btn.dataset.jumpSkill;
-      if (toolSearch) toolSearch.value = q;
-      skillQuery = q;
-      renderExpertise();
-      window.location.hash = "#expertise";
-    });
-  });
-  renderExpertise();
+  renderSkills("");
+  if (skillSearch) skillSearch.addEventListener("input", function () { renderSkills(skillSearch.value); });
 
   /* -------------------------------------------------------------------------
-     04. ENGINEERING CASE STUDIES GRID
-     ------------------------------------------------------------------------- */
-  var casesGrid = $("#cases-grid");
-  function renderCases(filter) {
-    if (!casesGrid) return;
-    casesGrid.innerHTML = CASES.filter(function (c) {
-      return filter === "all" || c.cat === filter;
-    }).map(function (c) {
-      return (
-        '<button type="button" class="bento-tile case-card" data-case-id="' + c.id + '">' +
-        '<div class="case-art">' + c.svg + '</div>' +
-        '<div class="case-body">' +
-        '<div class="case-meta"><span>' + esc(c.kicker) + '</span><span class="case-metric' + (c.metricWarn ? ' is-amber' : '') + '">' + esc(c.metric) + '</span></div>' +
-        '<h3>' + esc(c.title) + '</h3>' +
-        '<p>' + esc(c.summary) + '</p>' +
-        '<div class="exp-tags">' + c.stack.slice(0, 4).map(function (s) { return '<span class="tag">' + esc(s) + '</span>'; }).join("") + '</div>' +
-        '<div class="case-foot"><span class="case-cta">Problem · Architecture · Decisions →</span><span class="corner-arrow" aria-hidden="true">↗</span></div>' +
-        '</div></button>'
-      );
-    }).join("");
-  }
-  if (casesGrid) {
-    casesGrid.addEventListener("click", function (e) {
-      var card = e.target && e.target.closest ? e.target.closest("[data-case-id]") : null;
-      if (card) openCaseById(card.getAttribute("data-case-id"));
-    });
-  }
-  $$("#case-filters .filter-pill").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      $$("#case-filters .filter-pill").forEach(function (b) {
-        var on = b === btn; b.classList.toggle("is-active", on); b.setAttribute("aria-pressed", on ? "true" : "false");
-      });
-      renderCases(btn.dataset.filter);
-    });
-  });
-  renderCases("all");
-
-  /* -------------------------------------------------------------------------
-     05. INTERACTIVE CAREER TIMELINE
-     ------------------------------------------------------------------------- */
-  var MILESTONES = [
-    {
-      id: "be", cat: "edu", badge: "EDUCATION", dates: "2017 – 2021",
-      short: "B.E. · SPPU", orgShort: "Savitribai Phule Pune Univ", metric: "CGPA 8.70",
-      title: "Bachelor of Engineering (B.E.)",
-      org: "Savitribai Phule Pune University",
-      bullets: [
-        "Completed undergraduate engineering degree with a CGPA of 8.70.",
-        "Built foundational programming, DBMS, and software engineering fundamentals."
-      ],
-      tags: ["Engineering", "DBMS", "Java", "SQL"],
-      impact: "Strong academic distinction — 8.70 CGPA"
-    },
-    {
-      id: "piyush", cat: "work", badge: "INDUSTRY", dates: "Aug 2021 – Oct 2022",
-      short: "Jr. Data Scientist", orgShort: "Piyush IT Services", metric: "50% ETL cut",
-      title: "Junior Data Scientist",
-      org: "Piyush IT Services",
-      bullets: [
-        "Built Python/SQL data pipelines, reducing manual effort by 50% and improving data reliability.",
-        "Created Power BI dashboards delivering real-time insights to business stakeholders.",
-        "Developed ML models for forecasting and customer segmentation."
-      ],
-      tags: ["Python", "SQL", "Power BI", "ETL", "ML"],
-      impact: "50% reduction in manual pipeline effort"
-    },
-    {
-      id: "mtech", cat: "edu", badge: "EDUCATION & TA", dates: "2022 – 2024",
-      short: "M.Tech · COEP", orgShort: "COEP Tech Univ + TA", metric: "8.10 · 20+ mentored",
-      title: "M.Tech & Teaching Assistant",
-      org: "COEP Technological University",
-      bullets: [
-        "Completed postgraduate M.Tech with 8.10 CGPA.",
-        "Served as Teaching Assistant supporting instruction and lab mentoring.",
-        "Led a team of 4 and mentored 20+ students in Python and full-stack development."
-      ],
-      tags: ["M.Tech", "Teaching Assistant", "Leadership", "NLP / BERT / T5"],
-      impact: "Led team of 4 · mentored 20+ students"
-    },
-    {
-      id: "infosys", cat: "work", badge: "CURRENT ROLE", dates: "Dec 2025 – Present",
-      short: "Digital Specialist Eng.", orgShort: "Infosys · Northwestern Mutual", metric: "PROD CLAIMS",
-      title: "Digital Specialist Engineer",
-      org: "Infosys Ltd. · Client: Northwestern Mutual",
-      bullets: [
-        "Work on a platform that reads scanned care invoices and determines which can be paid automatically.",
-        "Automated payment-readiness checks in Spring Boot using claim payment history to hold ineligible invoices.",
-        "Integrated a new REST API behind a feature flag keeping existing production flows unchanged.",
-        "Resolved Java/SQL benefit calculation defects so days and amounts deduct accurately.",
-        "Full-stack training: Spring Boot, Angular, API Gateway, service discovery, and Spring AI / RAG."
-      ],
-      tags: ["Java", "Spring Boot", "REST APIs", "SQL", "GitLab", "Feature Flags"],
-      impact: "Automated payment-readiness & safe v2 rollout"
-    }
-  ];
-
-  var tlCat = "all";
-  var tlActiveId = "infosys";
-  var tlNodes = $("#tl-nodes");
-
-  function visibleMilestones() {
-    return MILESTONES.filter(function (m) { return tlCat === "all" || m.cat === tlCat; });
-  }
-
-  function renderTimeline() {
-    var list = visibleMilestones();
-    if (!list.some(function (m) { return m.id === tlActiveId; })) tlActiveId = list[list.length - 1].id;
-    var active = list.filter(function (m) { return m.id === tlActiveId; })[0];
-    var activeIdx = list.indexOf(active);
-
-    if (tlNodes) {
-      tlNodes.innerHTML = list.map(function (m) {
-        var on = m.id === tlActiveId;
-        return (
-          '<button type="button" role="tab" aria-selected="' + (on ? 'true' : 'false') +
-          '" class="tl-node' + (on ? ' is-active' : '') + '" data-tl-id="' + m.id + '">' +
-          '<div class="tl-node-top"><span>' + esc(m.dates) + '</span><span>' + esc(m.cat.toUpperCase()) + '</span></div>' +
-          '<strong>' + esc(m.short) + '</strong>' +
-          '<span>' + esc(m.orgShort) + '</span>' +
-          '<div class="tl-node-metric">' + esc(m.metric) + '</div></button>'
-        );
-      }).join("");
-    }
-    if (active) {
-      if ($("#tl-badge")) {
-        $("#tl-badge").textContent = active.badge;
-        $("#tl-badge").className = "status-chip " + (active.id === "infosys" ? "is-ok" : "is-info");
-      }
-      if ($("#tl-dates")) $("#tl-dates").textContent = active.dates;
-      if ($("#tl-title")) $("#tl-title").textContent = active.title;
-      if ($("#tl-org")) $("#tl-org").textContent = active.org;
-      if ($("#tl-bullets")) $("#tl-bullets").innerHTML = active.bullets.map(function (b) { return "<li>" + esc(b) + "</li>"; }).join("");
-      if ($("#tl-tags")) $("#tl-tags").innerHTML = active.tags.map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join("");
-      if ($("#tl-impact")) $("#tl-impact").textContent = active.impact;
-      if ($("#tl-step")) $("#tl-step").textContent = (activeIdx + 1) + " / " + list.length;
-    }
-  }
-
-  if (tlNodes) {
-    tlNodes.addEventListener("click", function (e) {
-      var b = e.target && e.target.closest ? e.target.closest("[data-tl-id]") : null;
-      if (b) { tlActiveId = b.getAttribute("data-tl-id"); renderTimeline(); }
-    });
-  }
-  $$("#tl-filters .filter-pill").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      tlCat = btn.dataset.tlcat;
-      $$("#tl-filters .filter-pill").forEach(function (b) {
-        var on = b === btn; b.classList.toggle("is-active", on); b.setAttribute("aria-pressed", on ? "true" : "false");
-      });
-      renderTimeline();
-    });
-  });
-  if ($("#tl-prev")) $("#tl-prev").addEventListener("click", function () {
-    var list = visibleMilestones();
-    var idx = list.map(function (m) { return m.id; }).indexOf(tlActiveId);
-    tlActiveId = list[(idx - 1 + list.length) % list.length].id;
-    renderTimeline();
-  });
-  if ($("#tl-next")) $("#tl-next").addEventListener("click", function () {
-    var list = visibleMilestones();
-    var idx = list.map(function (m) { return m.id; }).indexOf(tlActiveId);
-    tlActiveId = list[(idx + 1) % list.length].id;
-    renderTimeline();
-  });
-  renderTimeline();
-
-  /* -------------------------------------------------------------------------
-     CONTACT COMPOSER & COPY
+     7. CONTACT COMPOSER & COPY
      ------------------------------------------------------------------------- */
   if ($("#copy-email")) $("#copy-email").addEventListener("click", function () { copyText("shantanuwarkari777@gmail.com", "email address"); });
   function buildNote() {
     var name = ($("#inq-name") && $("#inq-name").value.trim()) || "";
-    var topic = ($("#inq-topic") && $("#inq-topic").value) || "Engineering Inquiry";
-    var msg = ($("#inq-msg") && $("#inq-msg").value.trim()) || "Hi Shantanu, I would love to connect regarding software engineering roles.";
+    var topic = ($("#inq-topic") && $("#inq-topic").value) || "Backend Engineering Inquiry";
+    var msg = ($("#inq-msg") && $("#inq-msg").value.trim()) || "Hi Shantanu, I would like to connect regarding backend engineering.";
     return { subject: topic + (name ? " — " + name : ""), body: (name ? "From: " + name + "\n\n" : "") + msg };
   }
-  if ($("#contact-composer")) {
-    $("#contact-composer").addEventListener("submit", function (e) {
+  if ($("#contact-form")) {
+    $("#contact-form").addEventListener("submit", function (e) {
       e.preventDefault();
       var n = buildNote();
       window.location.href = "mailto:shantanuwarkari777@gmail.com?subject=" + encodeURIComponent(n.subject) + "&body=" + encodeURIComponent(n.body);
       showToast("Opening mail client with draft");
     });
   }
-  if ($("#copy-brief")) $("#copy-brief").addEventListener("click", function () {
+  if ($("#copy-note")) $("#copy-note").addEventListener("click", function () {
     var n = buildNote();
-    copyText("Subject: " + n.subject + "\n\n" + n.body, "message draft");
+    copyText("Subject: " + n.subject + "\n\n" + n.body, "draft note");
   });
 
   /* -------------------------------------------------------------------------
-     COMMAND PALETTE (⌘K)
+     8. COMMAND PALETTE (Ctrl+K / Cmd+K with ArrowUp/ArrowDown/Enter)
      ------------------------------------------------------------------------- */
   var cmdDialog = $("#cmd-dialog");
   var cmdInput = $("#cmd-input");
   var cmdList = $("#cmd-list");
+  var cmdActiveIdx = 0;
+
   var COMMANDS = [
-    { label: "01 · Microservices Playground", meta: "LAB", run: function () { window.location.hash = "#playground"; } },
-    { label: "02 · Interactive Terminal", meta: "SHELL", run: function () { window.location.hash = "#terminal"; if (termInput && termInput.focus) termInput.focus(); } },
-    { label: "03 · Expandable Expertise Cards", meta: "SKILLS", run: function () { window.location.hash = "#expertise"; } },
-    { label: "04 · Engineering Case Studies", meta: "CASES", run: function () { window.location.hash = "#case-studies"; } },
-    { label: "05 · Interactive Career Timeline", meta: "TIMELINE", run: function () { window.location.hash = "#timeline"; } },
-    { label: "Open Case Study: Northwestern Mutual Claims", meta: "PROD", run: function () { openCaseById("claims-automation"); } },
-    { label: "Open Case Study: Twitter Clone Microservices", meta: "MSVC", run: function () { openCaseById("twitter-clone"); } },
-    { label: "Open Case Study: HealthAssist AI (RAG)", meta: "RAG", run: function () { openCaseById("healthassist-ai"); } },
-    { label: "Open Case Study: Task-Oriented Dialogue", meta: "NLP", run: function () { openCaseById("dialogue-system"); } },
-    { label: "Toggle Obsidian Dark / Blueprint Light", meta: "THEME", run: toggleTheme },
-    { label: "Download CV (PDF)", meta: "PDF", run: function () { window.location.href = "Shantanu_Warkari_CV.pdf"; } },
+    { label: "01 · About & Engineering Philosophy", meta: "SECTION", run: function () { window.location.hash = "#about"; } },
+    { label: "02 · Professional Experience", meta: "SECTION", run: function () { window.location.hash = "#experience"; } },
+    { label: "03 · Selected Projects", meta: "SECTION", run: function () { window.location.hash = "#projects"; } },
+    { label: "04 · Architecture Playground", meta: "INTERACTIVE", run: function () { window.location.hash = "#playground"; } },
+    { label: "05 · Developer Terminal", meta: "CLI", run: function () { window.location.hash = "#terminal"; if (termInput && termInput.focus) termInput.focus(); } },
+    { label: "06 · Technical Expertise", meta: "SKILLS", run: function () { window.location.hash = "#skills"; } },
+    { label: "07 · Education & Credentials", meta: "SECTION", run: function () { window.location.hash = "#education"; } },
+    { label: "08 · Contact", meta: "SECTION", run: function () { window.location.hash = "#contact"; } },
+    { label: "Open Project: Northwestern Mutual Claims", meta: "PROD", run: function () { openCase("claims-automation"); } },
+    { label: "Open Project: Twitter Clone Microservices", meta: "MSVC", run: function () { openCase("twitter-clone"); } },
+    { label: "Open Project: HealthAssist AI (RAG)", meta: "RAG", run: function () { openCase("healthassist-ai"); } },
+    { label: "Open Project: Task-Oriented Dialogue System", meta: "NLP", run: function () { openCase("dialogue-system"); } },
+    { label: "Inspect Playground: Message Broker", meta: "ARCH", run: function () { activeComp = "broker"; activeFlow = "async"; renderArch(); window.location.hash = "#playground"; } },
+    { label: "Toggle Light / Dark Theme", meta: "THEME", run: function () { applyTheme(currentTheme() === "dark" ? "light" : "dark", true, true); } },
+    { label: "Download Resume (Shantanu_Warkari_CV.pdf)", meta: "PDF", run: function () { window.location.href = "Shantanu_Warkari_CV.pdf"; } },
     { label: "Copy Email (shantanuwarkari777@gmail.com)", meta: "COPY", run: function () { copyText("shantanuwarkari777@gmail.com", "email address"); } },
+    { label: "Open GitHub (github.com/shantanu154)", meta: "LINK", run: function () { window.open("https://github.com/shantanu154", "_blank", "noopener,noreferrer"); } },
     { label: "Open LinkedIn Profile", meta: "LINK", run: function () { window.open("https://www.linkedin.com/in/shantanu-warkari", "_blank", "noopener,noreferrer"); } }
   ];
-  function renderCmds(q) {
+
+  var visibleCmds = COMMANDS.slice();
+  function renderCmdList(q) {
     if (!cmdList) return;
     var query = (q || "").trim().toLowerCase();
-    var hits = COMMANDS.filter(function (c) { return !query || c.label.toLowerCase().indexOf(query) !== -1 || c.meta.toLowerCase().indexOf(query) !== -1; });
-    cmdList.innerHTML = hits.map(function (c) {
-      return '<li><button type="button" class="cmd-item" data-cmd="' + COMMANDS.indexOf(c) + '"><span>' + esc(c.label) + '</span><span class="mono">' + esc(c.meta) + '</span></button></li>';
-    }).join("") || '<li style="padding:12px;color:var(--text-muted);font-size:13px">No matching commands.</li>';
+    visibleCmds = COMMANDS.filter(function (c) {
+      return !query || c.label.toLowerCase().indexOf(query) !== -1 || c.meta.toLowerCase().indexOf(query) !== -1;
+    });
+    if (cmdActiveIdx >= visibleCmds.length) cmdActiveIdx = 0;
+    cmdList.innerHTML = visibleCmds.length
+      ? visibleCmds.map(function (c, i) {
+        return '<li><button type="button" class="cmd-item' + (i === cmdActiveIdx ? ' is-active' : '') + '" data-cmd-idx="' + i + '"><span>' + esc(c.label) + '</span><span class="mono">' + esc(c.meta) + '</span></button></li>';
+      }).join("")
+      : '<li style="padding:12px;color:var(--text-secondary);font-size:13px">No matching commands.</li>';
   }
+
   function openCmd() {
     if (!cmdDialog) return;
-    renderCmds("");
+    cmdActiveIdx = 0;
     if (cmdInput) cmdInput.value = "";
+    renderCmdList("");
     if (cmdDialog.showModal) cmdDialog.showModal();
     if (cmdInput && cmdInput.focus) cmdInput.focus();
   }
+
   if ($("#cmd-open")) $("#cmd-open").addEventListener("click", openCmd);
-  if ($("#bento-cmd-btn")) $("#bento-cmd-btn").addEventListener("click", openCmd);
   if ($("#cmd-open-footer")) $("#cmd-open-footer").addEventListener("click", openCmd);
   if ($("#cmd-close") && cmdDialog) $("#cmd-close").addEventListener("click", function () { cmdDialog.close(); });
-  if (cmdInput) cmdInput.addEventListener("input", function () { renderCmds(cmdInput.value); });
+  if (cmdInput) {
+    cmdInput.addEventListener("input", function () { cmdActiveIdx = 0; renderCmdList(cmdInput.value); });
+    cmdInput.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowDown" && visibleCmds.length) {
+        e.preventDefault();
+        cmdActiveIdx = (cmdActiveIdx + 1) % visibleCmds.length;
+        renderCmdList(cmdInput.value);
+      } else if (e.key === "ArrowUp" && visibleCmds.length) {
+        e.preventDefault();
+        cmdActiveIdx = (cmdActiveIdx - 1 + visibleCmds.length) % visibleCmds.length;
+        renderCmdList(cmdInput.value);
+      } else if (e.key === "Enter" && visibleCmds[cmdActiveIdx]) {
+        e.preventDefault();
+        var chosen = visibleCmds[cmdActiveIdx];
+        cmdDialog.close();
+        chosen.run();
+      }
+    });
+  }
   if (cmdList && cmdDialog) {
     cmdList.addEventListener("click", function (e) {
-      var b = e.target && e.target.closest ? e.target.closest("[data-cmd]") : null;
-      if (b) { var c = COMMANDS[Number(b.dataset.cmd)]; cmdDialog.close(); if (c) c.run(); }
+      var b = e.target && e.target.closest ? e.target.closest("[data-cmd-idx]") : null;
+      if (b) {
+        var c = visibleCmds[Number(b.getAttribute("data-cmd-idx"))];
+        cmdDialog.close();
+        if (c) c.run();
+      }
     });
     cmdDialog.addEventListener("click", function (e) { if (e.target === cmdDialog) cmdDialog.close(); });
   }

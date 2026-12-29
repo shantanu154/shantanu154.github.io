@@ -1,11 +1,11 @@
 {
-  "name": "Shantanu Warkari — Core Software & Backend Engineer",
+  "name": "Shantanu Warkari — Java Backend Engineer",
   "short_name": "Shantanu Warkari",
-  "description": "Portfolio of Shantanu Prashant Warkari — Java Backend & Core Software Engineer at Infosys specializing in Spring Boot, Microservices, REST APIs, SQL, and Spring AI / RAG.",
+  "description": "Modern Engineering Editorial portfolio of Shantanu Prashant Warkari — Java Backend & Core Software Engineer at Infosys Ltd. (Northwestern Mutual claims automation).",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#0B0F14",
-  "theme_color": "#0B0F14",
+  "background_color": "#F7F7F4",
+  "theme_color": "#F7F7F4",
   "icons": [
     {
       "src": "assets/icon-192.png",

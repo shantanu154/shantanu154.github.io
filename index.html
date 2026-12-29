@@ -1,17 +1,18 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark light">
-  <meta id="theme-color-meta" name="theme-color" content="#080A0D">
+  <meta name="color-scheme" content="light dark">
+  <meta id="theme-color-meta" name="theme-color" content="#F7F7F4">
 
-  <title>Shantanu Warkari — Java Backend &amp; Core Software Engineer</title>
-  <meta name="description" content="Core software engineering Bento portfolio of Shantanu Prashant Warkari: Digital Specialist Engineer at Infosys Ltd. featuring a live Microservices Playground, interactive Terminal, Expandable Expertise Cards, Engineering Case Studies, and Career Timeline.">
+  <title>Shantanu Warkari — Java Backend Engineer</title>
+  <meta name="description" content="Shantanu Prashant Warkari — Java Backend Engineer at Infosys Ltd. building resilient Spring Boot services, REST APIs, insurance claims automation for Northwestern Mutual, microservices, and Spring AI / RAG systems.">
   <meta name="author" content="Shantanu Prashant Warkari">
 
-  <meta property="og:title" content="Shantanu Warkari — Core Software &amp; Backend Engineer">
-  <meta property="og:description" content="Microservices Playground, Interactive Terminal, Spring Boot &amp; Northwestern Mutual Claims Automation, Spring AI / RAG.">
+  <!-- Open Graph / Twitter -->
+  <meta property="og:title" content="Shantanu Warkari — Java Backend Engineer">
+  <meta property="og:description" content="Engineering resilient backend systems &amp; production APIs. Java, Spring Boot, Microservices, SQL, CI/CD, and Spring AI / RAG.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="assets/og-cover.jpg">
   <meta property="og:image:width" content="1344">
@@ -23,22 +24,24 @@
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
 
+  <!-- Typography: Inter + IBM Plex Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  <!-- Anti-FOUC Bootstrap: Dark Obsidian Bento is default -->
+  <!-- Anti-FOUC Theme Bootstrap: saved preference -> OS preference -> light -->
   <script>
     (function () {
       try {
-        var s = localStorage.getItem("sw-theme");
-        var t = (s === "light" || s === "dark") ? s : "dark";
+        var saved = localStorage.getItem("sw-theme");
+        var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        var t = (saved === "light" || saved === "dark") ? saved : (prefersDark ? "dark" : "light");
         var doc = document.documentElement;
         doc.classList.add("no-theme-transition");
         doc.setAttribute("data-theme", t);
         doc.style.colorScheme = t;
         var meta = document.getElementById("theme-color-meta");
-        if (meta) meta.setAttribute("content", t === "light" ? "#EBF0F5" : "#080A0D");
+        if (meta) meta.setAttribute("content", t === "dark" ? "#101820" : "#F7F7F4");
       } catch (e) {}
     })();
   </script>
@@ -50,7 +53,7 @@
     "@context": "https://schema.org",
     "@type": "Person",
     "name": "Shantanu Prashant Warkari",
-    "jobTitle": "Digital Specialist Engineer — Java Backend & Core Software Engineer",
+    "jobTitle": "Digital Specialist Engineer — Java Backend Engineer",
     "worksFor": { "@type": "Organization", "name": "Infosys Ltd." },
     "telephone": "+91-7769927262",
     "email": "mailto:shantanuwarkari777@gmail.com",
@@ -60,45 +63,50 @@
       { "@type": "CollegeOrUniversity", "name": "Savitribai Phule Pune University" }
     ],
     "knowsAbout": ["Java", "Spring Boot", "REST APIs", "Microservices", "API Gateway", "Service Discovery", "Circuit Breaker", "SQL", "MariaDB", "Spring AI", "RAG", "Jenkins", "Docker"],
-    "sameAs": ["https://www.linkedin.com/in/shantanu-warkari"]
+    "sameAs": [
+      "https://github.com/shantanu154",
+      "https://www.linkedin.com/in/shantanu-warkari"
+    ]
   }
   </script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
-  <div class="scroll-progress" aria-hidden="true"><span id="scroll-progress-bar"></span></div>
+  <div class="scroll-rail" aria-hidden="true"><span id="scroll-progress-bar"></span></div>
 
+  <!-- Minimal Editorial Header -->
   <header class="site-header">
     <div class="wrap header-inner">
       <a class="brand" href="#top" aria-label="Shantanu Warkari home">
-        <span class="brand-mark" aria-hidden="true">SW</span>
+        <span class="brand-idx" aria-hidden="true">SW.</span>
         <span>Shantanu Warkari</span>
       </a>
 
       <nav class="site-nav" id="nav" aria-label="Primary navigation">
-        <a href="#playground">Microservices</a>
+        <a href="#about">About</a>
+        <a href="#experience">Experience</a>
+        <a href="#projects">Projects</a>
+        <a href="#playground">Architecture</a>
         <a href="#terminal">Terminal</a>
-        <a href="#expertise">Expertise</a>
-        <a href="#case-studies">Case Studies</a>
-        <a href="#timeline">Timeline</a>
+        <a href="#skills">Skills</a>
         <a href="#contact">Contact</a>
       </nav>
 
       <div class="header-actions">
-        <button class="ui-btn cmd-trigger" id="cmd-open" type="button" aria-label="Open command palette">
+        <button class="icon-btn" id="cmd-open" type="button" aria-label="Open command palette">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
-          <span class="cmd-label">Commands</span>
-          <kbd>⌘K</kbd>
+          <span class="cmd-label">Index</span>
+          <kbd>Ctrl+K</kbd>
         </button>
 
-        <button class="ui-btn" id="theme-toggle" type="button" aria-label="Switch to Blueprint Paper light theme" aria-pressed="true">
-          <svg class="icon-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch color theme" aria-pressed="false">
           <svg class="icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-          <span id="theme-label">Light</span>
+          <svg class="icon-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <span id="theme-label">Dark</span>
         </button>
 
-        <button class="ui-btn menu-btn" id="menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="nav">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <button class="icon-btn menu-btn" id="menu-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="nav">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         </button>
       </div>
     </div>
@@ -106,338 +114,109 @@
 
   <main id="main">
     <!-- ===================================================================
-         HERO BENTO BOARD (MATCHING UPLOADED 3-ROW ASYMMETRICAL BENTO LAYOUT)
+         HERO — TYPOGRAPHY-LED ASYMMETRIC EDITORIAL
          =================================================================== -->
-    <section class="hero-board-section" id="top">
-      <div class="wrap">
-        <div class="hero-bento">
+    <section class="hero" id="top">
+      <div class="wrap hero-grid">
+        <div>
+          <div class="hero-kicker">Shantanu Prashant Warkari · Java Backend Engineer</div>
+          <h1>Engineering resilient backend systems &amp; production APIs.</h1>
+          <p class="hero-lead">
+            Digital Specialist Engineer at <strong>Infosys Ltd.</strong>, building Java and <strong>Spring Boot</strong> backend services that automate insurance claims processing for <strong>Northwestern Mutual</strong> — focused on reliable REST API contracts, safe feature-flagged rollouts, SQL correctness, microservices resilience, and applied Spring AI / RAG.
+          </p>
 
-          <!-- ROW 1 LEFT: Intro Card -->
-          <div class="bento-tile hb-intro">
-            <div class="intro-id">
-              <img class="intro-avatar" src="assets/portrait.jpg" alt="Shantanu Warkari" width="1024" height="1024">
-              <div>
-                <strong>Hi, I’m Shantanu.</strong>
-                <span>Digital Specialist Engineer · Infosys Ltd.</span>
-              </div>
-            </div>
-            <div>
-              <h1>Engineering resilient <em>backend systems</em> &amp; APIs.</h1>
-              <p>Java &amp; Spring Boot engineer automating US life insurance claims at Infosys, specializing in microservices fault tolerance, SQL accuracy, CI/CD, and Spring AI / RAG.</p>
-            </div>
-            <div class="intro-actions">
-              <a class="btn btn-primary" href="#playground">Microservices Lab →</a>
-              <a class="btn btn-outline" href="Shantanu_Warkari_CV.pdf" download>Download CV ↓</a>
-            </div>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="Shantanu_Warkari_CV.pdf" download>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+              <span>Download Resume (PDF)</span>
+            </a>
+            <a class="btn btn-secondary" href="#projects">Selected Projects →</a>
+            <a class="btn btn-text" href="#playground">Architecture Playground</a>
           </div>
 
-          <!-- ROW 1 MID A: Mini Case Study Preview (Twitter Clone) -->
-          <button type="button" class="bento-tile hb-case-a" data-open-case="twitter-clone" aria-label="Open Twitter Clone microservices case study">
-            <div class="mini-head"><span>CASE 02</span><span class="mini-chip">80%+ COV</span></div>
-            <div class="mini-art">
-              <svg viewBox="0 0 160 68" fill="none" aria-hidden="true">
-                <rect x="6" y="22" width="38" height="24" rx="5" stroke="#38BDF8" stroke-width="1.3" fill="rgba(56,189,248,0.08)"/>
-                <text x="25" y="37" fill="#ECF2F8" font-size="7" font-family="JetBrains Mono,monospace" text-anchor="middle">GW</text>
-                <line x1="44" y1="30" x2="72" y2="16" stroke="#34D399" stroke-width="1.2"/>
-                <line x1="44" y1="34" x2="72" y2="34" stroke="#38BDF8" stroke-width="1.2"/>
-                <line x1="44" y1="38" x2="72" y2="52" stroke="#F59E0B" stroke-width="1.2" stroke-dasharray="3 2"/>
-                <rect x="72" y="6" width="80" height="16" rx="4" stroke="#34D399" stroke-width="1.2" fill="#0F172A"/>
-                <text x="112" y="17" fill="#34D399" font-size="6.8" font-family="JetBrains Mono,monospace" text-anchor="middle">Auth · 200 OK</text>
-                <rect x="72" y="26" width="80" height="16" rx="4" stroke="#38BDF8" stroke-width="1.2" fill="#0F172A"/>
-                <text x="112" y="37" fill="#ECF2F8" font-size="6.8" font-family="JetBrains Mono,monospace" text-anchor="middle">Feed · Discovery</text>
-                <rect x="72" y="46" width="80" height="16" rx="4" stroke="#F59E0B" stroke-width="1.2" fill="#0F172A"/>
-                <text x="112" y="57" fill="#F59E0B" font-size="6.8" font-family="JetBrains Mono,monospace" text-anchor="middle">Circuit Breaker</text>
-              </svg>
-            </div>
-            <div>
-              <div class="mini-title">Twitter Clone</div>
-              <div class="mini-sub">Spring Boot · Jenkins</div>
-            </div>
-          </button>
-
-          <!-- ROW 1 MID B: Mini Case Study Preview (HealthAssist AI) -->
-          <button type="button" class="bento-tile hb-case-b" data-open-case="healthassist-ai" aria-label="Open HealthAssist AI RAG case study">
-            <div class="mini-head"><span>CASE 03</span><span class="mini-chip is-amber">1536→1024</span></div>
-            <div class="mini-art">
-              <svg viewBox="0 0 160 68" fill="none" aria-hidden="true">
-                <rect x="6" y="10" width="66" height="48" rx="6" stroke="#F59E0B" stroke-width="1.2" fill="rgba(245,158,11,0.08)"/>
-                <text x="39" y="28" fill="#F59E0B" font-size="6.8" font-family="JetBrains Mono,monospace" text-anchor="middle">BEFORE</text>
-                <text x="39" y="42" fill="#F0F4F8" font-size="8" font-family="JetBrains Mono,monospace" text-anchor="middle">1536 ≠ 1024</text>
-                <line x1="72" y1="34" x2="88" y2="34" stroke="#38BDF8" stroke-width="1.4"/>
-                <rect x="88" y="10" width="66" height="48" rx="6" stroke="#34D399" stroke-width="1.2" fill="rgba(52,211,153,0.10)"/>
-                <text x="121" y="28" fill="#34D399" font-size="6.8" font-family="JetBrains Mono,monospace" text-anchor="middle">ALIGNED</text>
-                <text x="121" y="42" fill="#F0F4F8" font-size="8" font-family="JetBrains Mono,monospace" text-anchor="middle">1024 = 1024</text>
-              </svg>
-            </div>
-            <div>
-              <div class="mini-title">HealthAssist AI</div>
-              <div class="mini-sub">Spring AI · MariaDB</div>
-            </div>
-          </button>
-
-          <!-- ROW 1 RIGHT: 3×2 Circular Action & Social Grid -->
-          <div class="bento-tile hb-socials" aria-label="Quick links and actions">
-            <a class="icon-tile" href="https://www.linkedin.com/in/shantanu-warkari" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
-              <strong style="font-size:15px">in</strong>
-              <small>LINKEDIN</small>
+          <div class="hero-links">
+            <a href="https://github.com/shantanu154" target="_blank" rel="noopener noreferrer">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+              <span>github.com/shantanu154 ↗</span>
             </a>
-            <a class="icon-tile" href="mailto:shantanuwarkari777@gmail.com" aria-label="Email">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
-              <small>EMAIL</small>
+            <a href="https://www.linkedin.com/in/shantanu-warkari" target="_blank" rel="noopener noreferrer">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+              <span>LinkedIn ↗</span>
             </a>
-            <a class="icon-tile" href="tel:+917769927262" aria-label="Phone">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-              <small>CALL</small>
-            </a>
-            <a class="icon-tile" href="#terminal" aria-label="Jump to interactive terminal">
-              <span class="mono" style="font-size:14px;font-weight:700">&gt;_</span>
-              <small>SHELL</small>
-            </a>
-            <a class="icon-tile" href="#playground" aria-label="Jump to microservices playground">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><path d="M10 6.5h4M17.5 10v4M6.5 10v7.5H14"/></svg>
-              <small>LAB</small>
-            </a>
-            <button type="button" class="icon-tile" id="bento-cmd-btn" aria-label="Open command palette">
-              <span class="mono" style="font-size:12px;font-weight:700">⌘K</span>
-              <small>FIND</small>
-            </button>
+            <a href="mailto:shantanuwarkari777@gmail.com">shantanuwarkari777@gmail.com</a>
           </div>
-
-          <!-- ROW 2 LEFT: Portrait Tile -->
-          <div class="bento-tile hb-portrait">
-            <img src="assets/portrait.jpg" alt="Portrait of Shantanu Prashant Warkari" width="1024" height="1024" loading="eager">
-            <div class="hb-portrait-tag">
-              <span><i class="live-dot"></i>INFOSYS</span>
-              <span>M.TECH COEP</span>
-            </div>
-          </div>
-
-          <!-- ROW 2 MID-LEFT: Tech Arsenal Grid -->
-          <div class="bento-tile hb-stack">
-            <div>
-              <span class="tile-eyebrow">Tech Arsenal</span>
-              <h2 class="tile-title">Stack I Use</h2>
-            </div>
-            <div class="arsenal-grid">
-              <button type="button" class="arsenal-btn" data-jump-skill="Java"><strong>Java</strong><span>Core</span></button>
-              <button type="button" class="arsenal-btn" data-jump-skill="Spring Boot"><strong>Spring</strong><span>Boot / AI</span></button>
-              <button type="button" class="arsenal-btn" data-jump-skill="Microservices"><strong>MSvc</strong><span>Gateway</span></button>
-              <button type="button" class="arsenal-btn" data-jump-skill="SQL"><strong>SQL</strong><span>MariaDB</span></button>
-              <button type="button" class="arsenal-btn" data-jump-skill="Jenkins"><strong>CI/CD</strong><span>Jenkins</span></button>
-              <button type="button" class="arsenal-btn" data-jump-skill="Docker"><strong>Docker</strong><span>GitLab</span></button>
-            </div>
-          </div>
-
-          <!-- ROW 2 CENTER: Visual Architecture Centerpiece -->
-          <a href="#playground" class="bento-tile hb-center" aria-label="Open interactive Microservices Playground">
-            <img class="art-dark" src="assets/hero-systems-dark.jpg" alt="" width="1344" height="756" fetchpriority="high">
-            <img class="art-light" src="assets/hero-systems-light.jpg" alt="" width="1344" height="756" fetchpriority="high">
-            <div class="center-overlay">
-              <div>
-                <span class="tile-eyebrow" style="color:var(--accent)">01 · Interactive Playground</span>
-                <h2>Microservices &amp; Resilience Map</h2>
-                <p>Inject faults, toggle service discovery &amp; step circuit breakers live.</p>
-              </div>
-              <span class="corner-arrow" aria-hidden="true">↗</span>
-            </div>
-          </a>
-
-          <!-- ROW 2 RIGHT: Stacked Resources + Tactile Pill Theme Switch -->
-          <div class="hb-right-col">
-            <a href="Shantanu_Warkari_CV.pdf" download class="bento-tile hb-resources">
-              <div>
-                <span class="tile-eyebrow">Resume</span>
-                <h3>Download Official CV (PDF)</h3>
-              </div>
-              <div class="hb-res-foot">
-                <div class="hb-res-links"><span>1-Page</span><span>ATS-ready</span></div>
-                <span class="corner-arrow" aria-hidden="true">↗</span>
-              </div>
-            </a>
-
-            <button type="button" class="bento-tile hb-toggle-tile" id="bento-theme-toggle" aria-label="Toggle Obsidian dark and Blueprint light theme">
-              <div class="pill-switch" aria-hidden="true">
-                <div class="pill-knob">
-                  <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-                  <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"/></svg>
-                </div>
-              </div>
-              <span class="toggle-caption" id="bento-theme-caption">Obsidian</span>
-            </button>
-          </div>
-
-          <!-- ROW 3 LEFT: Currently Building Card (Infosys / Northwestern Mutual) -->
-          <div class="bento-tile hb-currently">
-            <div>
-              <span class="tile-eyebrow">Currently at Infosys · Dec 2025 – Present</span>
-              <h2>Building <span>Claims Automation</span> in Spring Boot.</h2>
-              <p>Developing payment-readiness checks from claim history, feature-flagged REST APIs, and accurate Java/SQL benefit balance deductions for Northwestern Mutual’s US life insurance platform — turning scanned care invoices into reliable auto-pay decisions.</p>
-            </div>
-            <div class="chip-art" aria-hidden="true">
-              <svg viewBox="0 0 140 112" fill="none">
-                <path d="M70 0v26M70 86v26M0 56h41M99 56h41M32 22l12 12M96 78l12 12M108 22L96 34M44 78L32 90" stroke="#2E3747" stroke-width="1.4"/>
-              </svg>
-              <div class="chip-core">JVM</div>
-            </div>
-          </div>
-
-          <!-- ROW 3 RIGHT: Say Hello Card -->
-          <a href="#contact" class="bento-tile hb-hello">
-            <div>
-              <span class="tile-eyebrow">Say Hello</span>
-              <h2>Let’s Work Together</h2>
-              <p>Open to Java/Spring Boot backend roles, distributed systems engineering, and applied Spring AI / RAG collaboration.</p>
-            </div>
-            <div class="hello-foot">
-              <span class="hello-meta">shantanuwarkari777@gmail.com</span>
-              <span class="corner-arrow" aria-hidden="true">↗</span>
-            </div>
-          </a>
-
         </div>
+
+        <!-- Compact Technical Identity Panel -->
+        <aside class="identity-panel" aria-label="Technical identity summary">
+          <div class="id-head">
+            <img class="id-photo" src="assets/portrait.jpg" alt="Portrait of Shantanu Prashant Warkari" width="1024" height="1024" fetchpriority="high">
+            <div>
+              <div class="id-name">Shantanu Warkari</div>
+              <div class="id-role">Java Backend Engineer</div>
+              <div class="id-status"><span class="id-dot" aria-hidden="true"></span>Active · Infosys Ltd.</div>
+            </div>
+          </div>
+          <dl class="id-specs">
+            <div>
+              <dt>Status</dt>
+              <dd>Digital Specialist Engineer<span>Dec 2025 – Present</span></dd>
+            </div>
+            <div>
+              <dt>Focus</dt>
+              <dd>Insurance Claims Automation<span>Northwestern Mutual (US life insurer)</span></dd>
+            </div>
+            <div>
+              <dt>Primary Tech</dt>
+              <dd>Java · Spring Boot · REST APIs<span>Microservices · SQL · GitLab</span></dd>
+            </div>
+            <div>
+              <dt>Applied AI</dt>
+              <dd>Spring AI · RAG · MariaDB<span>Vector search &amp; prompt guardrails</span></dd>
+            </div>
+            <div>
+              <dt>Education</dt>
+              <dd>M.Tech COEP · B.E. SPPU<span>CGPA 8.10 · CGPA 8.70</span></dd>
+            </div>
+          </dl>
+        </aside>
       </div>
     </section>
 
     <!-- ===================================================================
-         01. MICROSERVICES PLAYGROUND
+         01. ABOUT & ENGINEERING PHILOSOPHY
          =================================================================== -->
-    <section class="sig-section" id="playground">
-      <div class="wrap">
-        <div class="section-head">
-          <div>
-            <p class="eyebrow mono">01 · Microservices Playground</p>
-            <h2>Circuit breakers, service discovery &amp; <em>failure handling.</em></h2>
-          </div>
-          <p class="sub">Click any service node to inspect its contracts and policies. Toggle Service Discovery, inject downstream faults, fire request bursts, and observe real <code>CLOSED → OPEN → HALF-OPEN</code> recovery.</p>
+    <section class="ed-section" id="about">
+      <div class="wrap ed-grid reveal">
+        <div class="sec-rail">
+          <span class="sec-num">01 / ABOUT</span>
+          <h2>Profile &amp; approach.</h2>
+          <p>Grounded in core backend engineering, relational accuracy, and practical LLM integration.</p>
         </div>
 
-        <div class="pg-shell">
-          <div class="bento-tile pg-stage">
-            <div class="pg-head mono">
-              <span>LIVE TOPOLOGY · CLICK ANY NODE TO INSPECT</span>
-              <span class="status-chip is-ok" id="cb-state">CIRCUIT: CLOSED</span>
+        <div>
+          <p class="about-prose">
+            I’m a Java backend engineer working at <strong>Infosys Ltd.</strong> on insurance claims automation for Northwestern Mutual. My day-to-day work sits close to production correctness: designing Spring Boot REST services, automating payment-readiness checks from claim history, shipping new APIs safely behind feature flags, and resolving subtle Java and SQL balance-deduction defects.
+          </p>
+          <p class="about-prose">
+            Before Infosys, I earned an <strong>M.Tech at COEP Technological University</strong> (serving as a Teaching Assistant and mentoring 20+ students in Python and full-stack development) after working as a Junior Data Scientist at <strong>Piyush IT Services</strong>, where Python/SQL data pipelines cut manual effort by 50%. Across projects, I combine distributed systems fundamentals with applied Retrieval-Augmented Generation (RAG) using Spring AI.
+          </p>
+
+          <div class="philosophy-list" aria-label="Engineering philosophy">
+            <div class="phil-row">
+              <span class="phil-idx">01</span>
+              <h3>Explicit API contracts</h3>
+              <p>Design predictable REST endpoints with clear validation and input sanitization so backend services and Angular front ends integrate without hidden assumptions.</p>
             </div>
-
-            <div class="topology-wrap">
-              <svg id="ms-svg" viewBox="0 0 640 250" role="img" aria-label="Interactive microservices topology showing Client, API Gateway, Service Discovery, Auth, Feed, Claims Engine, and MariaDB Vector store.">
-                <!-- Edges -->
-                <line id="edge-client-gw" class="edge-line" x1="104" y1="125" x2="178" y2="125" stroke="#38BDF8" stroke-width="2"/>
-                <line id="edge-gw-reg" class="edge-line" x1="234" y1="92" x2="234" y2="54" stroke="#34D399" stroke-width="1.8" stroke-dasharray="4 3"/>
-                <line id="edge-gw-auth" class="edge-line" x1="290" y1="108" x2="368" y2="48" stroke="#34D399" stroke-width="1.8"/>
-                <line id="edge-gw-feed" class="edge-line" x1="290" y1="125" x2="368" y2="125" stroke="#38BDF8" stroke-width="2"/>
-                <line id="edge-gw-claims" class="edge-line" x1="290" y1="142" x2="368" y2="202" stroke="#38BDF8" stroke-width="1.8"/>
-                <line id="edge-feed-db" class="edge-line" x1="484" y1="125" x2="532" y2="125" stroke="#34D399" stroke-width="1.6"/>
-                <line id="edge-claims-db" class="edge-line" x1="484" y1="202" x2="532" y2="152" stroke="#38BDF8" stroke-width="1.6"/>
-
-                <!-- Nodes -->
-                <g class="svc-node" data-svc="client" transform="translate(14,96)">
-                  <rect width="90" height="58" rx="10" fill="#121821" stroke="#38BDF8" stroke-width="1.5"/>
-                  <text x="45" y="25" fill="#F0F4F8" font-size="11" font-family="Space Grotesk,sans-serif" font-weight="700" text-anchor="middle">Angular UI</text>
-                  <text x="45" y="42" fill="#7C8CA1" font-size="9" font-family="JetBrains Mono,monospace" text-anchor="middle">REST Client</text>
-                </g>
-
-                <g class="svc-node" data-svc="registry" transform="translate(174,10)">
-                  <rect id="rect-registry" width="120" height="44" rx="9" fill="#121821" stroke="#34D399" stroke-width="1.5"/>
-                  <text x="60" y="20" fill="#F0F4F8" font-size="10.5" font-family="Space Grotesk,sans-serif" font-weight="700" text-anchor="middle">Service Discovery</text>
-                  <text id="lbl-registry" x="60" y="34" fill="#34D399" font-size="8.5" font-family="JetBrains Mono,monospace" text-anchor="middle">UP · 4 nodes</text>
-                </g>
-
-                <g class="svc-node is-selected" data-svc="gateway" transform="translate(178,92)">
-                  <rect id="rect-gateway" width="112" height="66" rx="11" fill="#141C27" stroke="#38BDF8" stroke-width="2.2"/>
-                  <text x="56" y="25" fill="#38BDF8" font-size="11" font-family="Space Grotesk,sans-serif" font-weight="700" text-anchor="middle">API Gateway</text>
-                  <text x="56" y="41" fill="#CBD5E1" font-size="8.5" font-family="JetBrains Mono,monospace" text-anchor="middle">Routing + CB</text>
-                  <text id="lbl-gw-state" x="56" y="54" fill="#34D399" font-size="8.5" font-family="JetBrains Mono,monospace" text-anchor="middle">CLOSED</text>
-                </g>
-
-                <g class="svc-node" data-svc="auth" transform="translate(368,20)">
-                  <rect width="116" height="54" rx="10" fill="#121821" stroke="#34D399" stroke-width="1.5"/>
-                  <text x="58" y="24" fill="#F0F4F8" font-size="11" font-family="Space Grotesk,sans-serif" font-weight="700" text-anchor="middle">Auth Service</text>
-                  <text x="58" y="40" fill="#34D399" font-size="8.5" font-family="JetBrains Mono,monospace" text-anchor="middle">200 · JWT / Auth</text>
-                </g>
-
-                <g class="svc-node" data-svc="feed" transform="translate(368,96)">
-                  <rect id="rect-feed" width="116" height="58" rx="10" fill="#121821" stroke="#38BDF8" stroke-width="1.5"/>
-                  <text x="58" y="24" fill="#F0F4F8" font-size="11" font-family="Space Grotesk,sans-serif" font-weight="700" text-anchor="middle">Feed / Post Svc</text>
-                  <text id="lbl-feed" x="58" y="41" fill="#34D399" font-size="8.5" font-family="JetBrains Mono,monospace" text-anchor="middle">HEALTHY · 32ms</text>
-                </g>
-
-                <g class="svc-node" data-svc="claims" transform="translate(368,174)">
-                  <rect width="116" height="56" rx="10" fill="#121821" stroke="#38BDF8" stroke-width="1.5"/>
-                  <text x="58" y="24" fill="#F0F4F8" font-size="11" font-family="Space Grotesk,sans-serif" font-weight="700" text-anchor="middle">Claims Engine</text>
-                  <text id="lbl-claims" x="58" y="40" fill="#38BDF8" font-size="8.5" font-family="JetBrains Mono,monospace" text-anchor="middle">FLAG v2: ON</text>
-                </g>
-
-                <g class="svc-node" data-svc="mariadb" transform="translate(532,96)">
-                  <rect id="rect-mariadb" width="96" height="60" rx="10" fill="#121821" stroke="#34D399" stroke-width="1.5"/>
-                  <text x="48" y="25" fill="#F0F4F8" font-size="10.5" font-family="Space Grotesk,sans-serif" font-weight="700" text-anchor="middle">MariaDB</text>
-                  <text id="lbl-db" x="48" y="41" fill="#34D399" font-size="8.5" font-family="JetBrains Mono,monospace" text-anchor="middle">SQL · 1024-dim</text>
-                </g>
-              </svg>
+            <div class="phil-row">
+              <span class="phil-idx">02</span>
+              <h3>Safe, reversible rollouts</h3>
+              <p>Put new capabilities behind feature flags and isolate downstream faults with circuit breakers so existing production flows stay intact during change.</p>
             </div>
-
-            <div class="pg-controls">
-              <div class="ctrl-group">
-                <span class="ctrl-lbl">Feed Service</span>
-                <div class="seg-group" data-ctrl="feedMode">
-                  <button class="seg-btn is-active" type="button" data-val="healthy">Healthy</button>
-                  <button class="seg-btn" type="button" data-val="fault">Inject Fault</button>
-                </div>
-              </div>
-              <div class="ctrl-group">
-                <span class="ctrl-lbl">Service Discovery</span>
-                <div class="seg-group" data-ctrl="registryMode">
-                  <button class="seg-btn is-active" type="button" data-val="up">UP</button>
-                  <button class="seg-btn" type="button" data-val="degraded">Degraded</button>
-                </div>
-              </div>
-              <button class="lab-btn" type="button" id="ms-burst">▶ Send 6 Requests</button>
-              <button class="lab-btn lab-btn-muted" type="button" id="ms-probe">Half-Open Probe</button>
-              <button class="lab-btn lab-btn-muted" type="button" id="ms-reset">Reset</button>
-            </div>
-
-            <canvas id="cb-canvas" class="cb-spark" role="img" aria-label="Sparkline showing latency and status codes across recent microservice gateway requests."></canvas>
-          </div>
-
-          <div class="pg-side">
-            <aside class="bento-tile inspector-card" aria-live="polite">
-              <span class="tile-eyebrow" id="insp-kicker">NODE INSPECTOR · GATEWAY</span>
-              <h3 id="insp-title">API Gateway &amp; Circuit Breaker</h3>
-              <p id="insp-desc">Dynamic routing, load balancing, and fault isolation modeled on the Twitter Clone microservices architecture. Trips OPEN after 3 consecutive failures to stop cascading outages.</p>
-              <div class="insp-metrics">
-                <div class="insp-m"><span>Requests</span><strong id="cb-reqs">0</strong></div>
-                <div class="insp-m"><span>Failures</span><strong id="cb-fail">0%</strong></div>
-                <div class="insp-m"><span>Fallbacks</span><strong id="cb-fall">0</strong></div>
-              </div>
-
-              <!-- Contextual controls for Claims Engine node -->
-              <div class="insp-extra" id="insp-claims-box" hidden>
-                <div class="seg-group" data-ctrl="claimsFlag">
-                  <button class="seg-btn is-active" type="button" data-val="on">Flag v2: ON</button>
-                  <button class="seg-btn" type="button" data-val="off">Legacy Flow</button>
-                </div>
-                <div class="seg-group" data-ctrl="claimsHistory">
-                  <button class="seg-btn is-active" type="button" data-val="clean">Clean History</button>
-                  <button class="seg-btn" type="button" data-val="ineligible">Hold Review</button>
-                </div>
-                <span class="insp-note" id="insp-claims-out">Decision: AUTO_PAY (200) · new-api-v2 active</span>
-              </div>
-
-              <!-- Contextual controls for MariaDB Vector node -->
-              <div class="insp-extra" id="insp-db-box" hidden>
-                <div class="seg-group" data-ctrl="ragDim">
-                  <button class="seg-btn is-active" type="button" data-val="1024">1024-dim (Fixed)</button>
-                  <button class="seg-btn" type="button" data-val="1536">1536 (Mismatch)</button>
-                </div>
-                <span class="insp-note" id="insp-db-out">Semantic retrieval score: 0.91 (aligned index)</span>
-              </div>
-            </aside>
-
-            <div class="bento-tile log-card">
-              <div class="log-head">
-                <span>GATEWAY &amp; TRACE STREAM</span>
-                <span>illustrative sim</span>
-              </div>
-              <pre class="log-pre" id="ms-log"></pre>
+            <div class="phil-row">
+              <span class="phil-idx">03</span>
+              <h3>Data &amp; test discipline</h3>
+              <p>Verify the exact math in Java and SQL, align vector dimensions before trusting retrieval, and back pipelines with automated JUnit and Mockito coverage.</p>
             </div>
           </div>
         </div>
@@ -445,214 +224,381 @@
     </section>
 
     <!-- ===================================================================
-         02. INTERACTIVE TERMINAL
+         02. PROFESSIONAL EXPERIENCE (EDITORIAL TIMELINE)
          =================================================================== -->
-    <section class="sig-section" id="terminal">
-      <div class="wrap">
-        <div class="section-head">
-          <div>
-            <p class="eyebrow mono">02 · Interactive Terminal</p>
-            <h2>Explore the portfolio via <em>commands.</em></h2>
-          </div>
-          <p class="sub">Type a command (supports <code>Tab</code> autocomplete and <code>↑/↓</code> history) or click any quick chip below to inspect experience, architecture, skills, or open a case study.</p>
+    <section class="ed-section" id="experience">
+      <div class="wrap ed-grid reveal">
+        <div class="sec-rail">
+          <span class="sec-num">02 / EXPERIENCE</span>
+          <h2>Career timeline.</h2>
+          <p>Production insurance claims automation preceded by Python/SQL data engineering.</p>
         </div>
 
-        <div class="term-shell">
-          <div class="term-chrome">
-            <div class="term-dots" aria-hidden="true"><i></i><i></i><i></i></div>
-            <span class="term-title">shantanu@infosys-node: ~/portfolio (bash)</span>
-            <span class="term-title">type 'help'</span>
+        <div class="exp-timeline">
+          <article class="exp-entry">
+            <div class="exp-time">
+              Dec 2025 – Present
+              <div><span class="exp-current">CURRENT</span></div>
+            </div>
+            <div class="exp-body">
+              <h3>Digital Specialist Engineer</h3>
+              <div class="exp-org">Infosys Ltd.</div>
+              <div class="exp-client">
+                <strong>Client Engagement: Northwestern Mutual</strong> — Insurance Claims Automation (US Life Insurer). Core platform evaluating scanned care invoices to determine automatic payout eligibility.
+              </div>
+              <ul class="ed-bullets">
+                <li>Automated <strong>payment-readiness checks in Spring Boot</strong> using a claim’s payment history, holding ineligible invoices for manual review.</li>
+                <li>Integrated a new <strong>REST API behind a feature flag</strong>, enabling safe rollout while keeping the existing production flow unchanged.</li>
+                <li>Resolved <strong>benefit calculation defects in Java and SQL</strong> so benefit days and payout amounts are deducted from the correct balance.</li>
+                <li>Building Spring Boot APIs for a new claims feature in collaboration with front-end developers on end-to-end integration.</li>
+              </ul>
+              <div class="exp-addendum">
+                <strong>Full-Stack &amp; Microservices Foundations (Infosys):</strong> Built RESTful Spring Boot services and Angular UI components; implemented API Gateway, service discovery, and relational DB integrations; worked with Spring AI to develop LLM-based RAG features; delivered end-to-end API design, integration, and testing in a team environment.
+              </div>
+              <div class="mono-tags">
+                <span class="m-tag">Java</span>
+                <span class="m-tag">Spring Boot</span>
+                <span class="m-tag">REST APIs</span>
+                <span class="m-tag">SQL</span>
+                <span class="m-tag">GitLab</span>
+                <span class="m-tag">Feature Flags</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="exp-entry">
+            <div class="exp-time">Aug 2021 – Oct 2022</div>
+            <div class="exp-body">
+              <h3>Junior Data Scientist</h3>
+              <div class="exp-org">Piyush IT Services</div>
+              <ul class="ed-bullets">
+                <li>Built <strong>Python/SQL data pipelines</strong>, reducing manual effort by <strong>50%</strong> and improving downstream data reliability.</li>
+                <li>Created <strong>Power BI dashboards</strong> for real-time insights used by business stakeholders.</li>
+                <li>Developed ML models for <strong>forecasting and customer segmentation</strong>.</li>
+              </ul>
+              <div class="mono-tags">
+                <span class="m-tag">Python</span>
+                <span class="m-tag">SQL</span>
+                <span class="m-tag">Power BI</span>
+                <span class="m-tag">Data Pipelines</span>
+                <span class="m-tag">ML</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         03. SELECTED PROJECTS (ALTERNATING EDITORIAL LAYOUTS)
+         =================================================================== -->
+    <section class="ed-section" id="projects">
+      <div class="wrap reveal">
+        <div class="ed-head-row">
+          <div>
+            <span class="sec-num">03 / SELECTED PROJECTS</span>
+            <h2>Engineering case studies.</h2>
           </div>
-          <div class="term-chips" id="term-chips" role="group" aria-label="Quick terminal commands">
-            <button type="button" class="term-chip" data-cmd-run="whoami">whoami</button>
-            <button type="button" class="term-chip" data-cmd-run="experience">experience</button>
-            <button type="button" class="term-chip" data-cmd-run="projects">projects</button>
-            <button type="button" class="term-chip" data-cmd-run="open claims">open claims</button>
-            <button type="button" class="term-chip" data-cmd-run="open healthassist">open healthassist</button>
-            <button type="button" class="term-chip" data-cmd-run="skills">skills</button>
-            <button type="button" class="term-chip" data-cmd-run="architecture">architecture</button>
-            <button type="button" class="term-chip" data-cmd-run="edu">edu</button>
-            <button type="button" class="term-chip" data-cmd-run="certs">certs</button>
-            <button type="button" class="term-chip" data-cmd-run="contact">contact</button>
-            <button type="button" class="term-chip" data-cmd-run="clear">clear</button>
+          <div class="proj-filters" id="proj-filters" role="group" aria-label="Filter projects">
+            <button type="button" class="f-btn is-active" data-filter="all" aria-pressed="true">All (04)</button>
+            <button type="button" class="f-btn" data-filter="production" aria-pressed="false">Production (01)</button>
+            <button type="button" class="f-btn" data-filter="systems" aria-pressed="false">Microservices (01)</button>
+            <button type="button" class="f-btn" data-filter="ai" aria-pressed="false">AI / RAG &amp; NLP (02)</button>
           </div>
-          <div class="term-output" id="term-out" aria-live="polite"></div>
-          <form class="term-form" id="term-form" autocomplete="off">
-            <label for="term-input" class="t-prompt mono">shantanu@portfolio:~$</label>
-            <input id="term-input" type="text" placeholder="help | projects | open twitter | theme light" spellcheck="false" aria-label="Terminal command input">
+        </div>
+
+        <div class="projects-editorial" id="projects-list"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         04. ARCHITECTURE PLAYGROUND
+         =================================================================== -->
+    <section class="ed-section" id="playground">
+      <div class="wrap reveal">
+        <div class="ed-head-row">
+          <div>
+            <span class="sec-num">04 / ARCHITECTURE PLAYGROUND</span>
+            <h2>Interactive system topology.</h2>
+          </div>
+          <p class="ed-sub">Select any component to inspect its responsibilities and highlight inbound/outbound communication paths, or simulate a request trace across the stack.</p>
+        </div>
+
+        <div class="arch-workspace">
+          <div>
+            <div class="arch-canvas-panel">
+              <div class="arch-bar">
+                <span>REFERENCE BACKEND TOPOLOGY</span>
+                <div class="flow-btns" role="group" aria-label="Simulate request flow">
+                  <button type="button" class="f-btn is-active" data-flow="sync">Sync API Flow</button>
+                  <button type="button" class="f-btn" data-flow="async">Async Event Flow</button>
+                  <button type="button" class="f-btn" data-flow="external">External API Call</button>
+                </div>
+              </div>
+
+              <div class="arch-svg-wrap">
+                <svg id="arch-svg" viewBox="0 0 680 300" role="img" aria-label="Interactive backend architecture diagram showing Client, API Gateway, Spring Boot Services, Database, Message Broker, and External API.">
+                  <defs>
+                    <marker id="arr-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                      <path d="M 0 1 L 8 5 L 0 9 z" fill="currentColor" opacity="0.55"/>
+                    </marker>
+                  </defs>
+
+                  <!-- Edges -->
+                  <path id="edge-client-gw" class="arch-edge" d="M 118 148 L 166 148"/>
+                  <text class="arch-edge-lbl" x="142" y="140" text-anchor="middle">HTTPS</text>
+
+                  <path id="edge-gw-svc" class="arch-edge" d="M 284 148 L 334 148"/>
+                  <text class="arch-edge-lbl" x="309" y="140" text-anchor="middle">REST</text>
+
+                  <path id="edge-svc-db" class="arch-edge" d="M 416 112 L 416 74 L 520 74"/>
+                  <text class="arch-edge-lbl" x="468" y="66" text-anchor="middle">SQL / Vector</text>
+
+                  <path id="edge-svc-broker" class="arch-edge" d="M 472 148 L 520 148"/>
+                  <text class="arch-edge-lbl" x="496" y="140" text-anchor="middle">Event</text>
+
+                  <path id="edge-svc-ext" class="arch-edge" d="M 416 184 L 416 226 L 520 226"/>
+                  <text class="arch-edge-lbl" x="468" y="218" text-anchor="middle">Sanitized API</text>
+
+                  <path id="edge-broker-ext" class="arch-edge" d="M 590 176 L 590 198" stroke-dasharray="4 3"/>
+
+                  <!-- Nodes -->
+                  <g class="arch-node" data-comp="client" tabindex="0" role="button" aria-label="Inspect Client Layer" transform="translate(14,116)">
+                    <rect class="node-box" width="104" height="64" rx="6"/>
+                    <text class="n-title" x="52" y="28" text-anchor="middle">Client Layer</text>
+                    <text class="n-sub" x="52" y="45" text-anchor="middle">Angular / Consumer</text>
+                  </g>
+
+                  <g class="arch-node is-selected" data-comp="gateway" tabindex="0" role="button" aria-label="Inspect API Gateway" transform="translate(166,110)">
+                    <rect class="node-box" width="118" height="76" rx="6"/>
+                    <text class="n-title" x="59" y="30" text-anchor="middle">API Gateway</text>
+                    <text class="n-sub" x="59" y="46" text-anchor="middle">Routing · Auth</text>
+                    <text class="n-sub" x="59" y="60" text-anchor="middle">Flag · Circuit Brk</text>
+                  </g>
+
+                  <g class="arch-node" data-comp="services" tabindex="0" role="button" aria-label="Inspect Spring Boot Services" transform="translate(334,112)">
+                    <rect class="node-box" width="138" height="72" rx="6"/>
+                    <text class="n-title" x="69" y="28" text-anchor="middle">Spring Boot</text>
+                    <text class="n-sub" x="69" y="44" text-anchor="middle">Claims · Auth · Feed</text>
+                    <text class="n-sub" x="69" y="58" text-anchor="middle">Spring AI / RAG</text>
+                  </g>
+
+                  <g class="arch-node" data-comp="database" tabindex="0" role="button" aria-label="Inspect Database" transform="translate(520,44)">
+                    <rect class="node-box" width="142" height="58" rx="6"/>
+                    <text class="n-title" x="71" y="25" text-anchor="middle">Database</text>
+                    <text class="n-sub" x="71" y="42" text-anchor="middle">MySQL · MariaDB · SQL</text>
+                  </g>
+
+                  <g class="arch-node" data-comp="broker" tabindex="0" role="button" aria-label="Inspect Message Broker" transform="translate(520,120)">
+                    <rect class="node-box" width="142" height="56" rx="6"/>
+                    <text class="n-title" x="71" y="24" text-anchor="middle">Message Broker</text>
+                    <text class="n-sub" x="71" y="41" text-anchor="middle">Async Queues · Retry</text>
+                  </g>
+
+                  <g class="arch-node" data-comp="external" tabindex="0" role="button" aria-label="Inspect External API" transform="translate(520,198)">
+                    <rect class="node-box" width="142" height="56" rx="6"/>
+                    <text class="n-title" x="71" y="24" text-anchor="middle">External API</text>
+                    <text class="n-sub" x="71" y="41" text-anchor="middle">LLM / Invoice OCR</text>
+                  </g>
+                </svg>
+              </div>
+
+              <div class="arch-comp-pills" role="group" aria-label="Select architecture component">
+                <button type="button" class="arch-pill" data-comp-pill="client">Client</button>
+                <button type="button" class="arch-pill is-active" data-comp-pill="gateway">API Gateway</button>
+                <button type="button" class="arch-pill" data-comp-pill="services">Spring Boot Services</button>
+                <button type="button" class="arch-pill" data-comp-pill="database">Database</button>
+                <button type="button" class="arch-pill" data-comp-pill="broker">Message Broker</button>
+                <button type="button" class="arch-pill" data-comp-pill="external">External API</button>
+              </div>
+            </div>
+            <p class="arch-note">Illustrative reference architecture — Message Broker &amp; External API boundaries demonstrate integration patterns alongside Shantanu’s verified Java, Spring Boot, SQL, and Spring AI stack.</p>
+          </div>
+
+          <aside class="arch-inspector" aria-live="polite">
+            <span class="insp-kicker" id="insp-kicker">COMPONENT 02 / EDGE</span>
+            <h3 id="insp-title">API Gateway</h3>
+            <p id="insp-desc">Single entry point handling dynamic routing, service discovery lookups, feature-flag routing, and circuit breaker protection before traffic reaches backend services.</p>
+            <ul class="insp-list" id="insp-list"></ul>
+            <div class="insp-meta" id="insp-meta"></div>
+            <pre class="insp-trace" id="arch-trace"></pre>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         05. DEVELOPER TERMINAL
+         =================================================================== -->
+    <section class="ed-section" id="terminal">
+      <div class="wrap ed-grid reveal">
+        <div class="sec-rail">
+          <span class="sec-num">05 / TERMINAL</span>
+          <h2>Command interface.</h2>
+          <p>Run commands to query background, projects, skills, and contact details. Supports <code>Tab</code> autocomplete and <code>↑ / ↓</code> history.</p>
+        </div>
+
+        <div class="terminal-frame">
+          <div class="term-top">
+            <span>shantanu@portfolio — bash</span>
+            <span>type "help" for commands</span>
+          </div>
+          <div class="term-quick" role="group" aria-label="Quick terminal commands">
+            <button type="button" class="t-chip" data-term-cmd="help">help</button>
+            <button type="button" class="t-chip" data-term-cmd="about">about</button>
+            <button type="button" class="t-chip" data-term-cmd="projects">projects</button>
+            <button type="button" class="t-chip" data-term-cmd="skills">skills</button>
+            <button type="button" class="t-chip" data-term-cmd="experience">experience</button>
+            <button type="button" class="t-chip" data-term-cmd="contact">contact</button>
+            <button type="button" class="t-chip" data-term-cmd="clear">clear</button>
+          </div>
+          <div class="term-log" id="term-log" aria-live="polite"></div>
+          <form class="term-input-row" id="term-form" autocomplete="off">
+            <label for="term-input" class="t-prompt mono">shantanu@backend:~$</label>
+            <input id="term-input" type="text" placeholder="help | about | projects | skills | experience | contact | clear" spellcheck="false" aria-label="Terminal command">
           </form>
         </div>
       </div>
     </section>
 
     <!-- ===================================================================
-         03. EXPANDABLE EXPERTISE CARDS
+         06. TECHNICAL EXPERTISE (TYPOGRAPHY-LED, NO PROGRESS BARS)
          =================================================================== -->
-    <section class="sig-section" id="expertise">
-      <div class="wrap">
-        <div class="section-head">
+    <section class="ed-section" id="skills">
+      <div class="wrap reveal">
+        <div class="ed-head-row">
           <div>
-            <p class="eyebrow mono">03 · Expandable Expertise Cards</p>
-            <h2>Core capabilities &amp; <em>engineering depth.</em></h2>
+            <span class="sec-num">06 / TECHNICAL EXPERTISE</span>
+            <h2>Skills by engineering domain.</h2>
           </div>
-          <div class="exp-toolbar">
-            <div class="search-wrap">
-              <label class="sr-only" for="tool-search">Search expertise and tools</label>
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
-              <input id="tool-search" type="search" placeholder="Filter Spring Boot, Mockito, MariaDB…" autocomplete="off" spellcheck="false">
-            </div>
-            <button type="button" class="ui-btn" id="exp-toggle-all">Expand All</button>
+          <div class="skills-toolbar">
+            <label class="sr-only" for="skill-search">Filter skills</label>
+            <input id="skill-search" class="search-input" type="search" placeholder="Filter skills (e.g. Spring Boot, MariaDB, Mockito)…" autocomplete="off" spellcheck="false">
           </div>
         </div>
-        <div id="skill-status" class="mono" style="font-size:11.5px;color:var(--accent);margin-bottom:12px;min-height:16px" aria-live="polite"></div>
-        <div class="exp-grid" id="expertise-grid"></div>
+        <div class="skills-table" id="skills-table"></div>
       </div>
     </section>
 
     <!-- ===================================================================
-         04. ENGINEERING CASE STUDIES
+         07. EDUCATION, TEACHING & CERTIFICATIONS
          =================================================================== -->
-    <section class="sig-section" id="case-studies">
-      <div class="wrap">
-        <div class="section-head">
-          <div>
-            <p class="eyebrow mono">04 · Engineering Case Studies</p>
-            <h2>Problem, architecture, <em>decisions &amp; outcomes.</em></h2>
-          </div>
-          <div class="filter-bar" id="case-filters" role="group" aria-label="Filter case studies">
-            <button class="filter-pill is-active" type="button" data-filter="all" aria-pressed="true">All 04</button>
-            <button class="filter-pill" type="button" data-filter="production" aria-pressed="false">Production 01</button>
-            <button class="filter-pill" type="button" data-filter="systems" aria-pressed="false">Microservices 01</button>
-            <button class="filter-pill" type="button" data-filter="ai" aria-pressed="false">AI / RAG &amp; NLP 02</button>
-          </div>
-        </div>
-        <div class="cases-grid" id="cases-grid"></div>
-      </div>
-    </section>
-
-    <!-- ===================================================================
-         05. INTERACTIVE CAREER TIMELINE
-         =================================================================== -->
-    <section class="sig-section" id="timeline">
-      <div class="wrap">
-        <div class="section-head">
-          <div>
-            <p class="eyebrow mono">05 · Interactive Career Timeline</p>
-            <h2>Progression from foundations to <em>production backend.</em></h2>
-          </div>
-          <div class="filter-bar" id="tl-filters" role="group" aria-label="Filter career timeline">
-            <button class="filter-pill is-active" type="button" data-tlcat="all" aria-pressed="true">All 04</button>
-            <button class="filter-pill" type="button" data-tlcat="work" aria-pressed="false">Industry 02</button>
-            <button class="filter-pill" type="button" data-tlcat="edu" aria-pressed="false">Education 02</button>
-          </div>
+    <section class="ed-section" id="education">
+      <div class="wrap ed-grid reveal">
+        <div class="sec-rail">
+          <span class="sec-num">07 / EDUCATION</span>
+          <h2>Degrees &amp; credentials.</h2>
+          <p>Academic foundations paired with teaching assistance and verified certifications.</p>
         </div>
 
-        <div class="tl-shell">
-          <div class="bento-tile tl-track-card">
-            <div class="tl-nodes" id="tl-nodes" role="tablist" aria-label="Career milestones"></div>
-          </div>
-
-          <div class="bento-tile tl-detail-card" id="tl-detail" aria-live="polite">
-            <div>
-              <div class="tl-detail-head">
-                <span class="status-chip is-ok" id="tl-badge">CURRENT ROLE</span>
-                <span class="mono" style="font-size:11.5px;color:var(--text-muted)" id="tl-dates">Dec 2025 – Present</span>
-              </div>
-              <h3 id="tl-title">Digital Specialist Engineer</h3>
-              <div class="tl-detail-org" id="tl-org">Infosys Ltd. · Client: Northwestern Mutual</div>
-              <ul class="tl-bullets" id="tl-bullets"></ul>
-            </div>
-            <div class="tl-side">
+        <div>
+          <div class="edu-table">
+            <div class="edu-row">
+              <div class="edu-year">2022 – 2024</div>
               <div>
-                <span class="tile-eyebrow">Key Stack / Focus</span>
-                <div class="exp-tags" id="tl-tags" style="margin-top:6px"></div>
+                <h3>M.Tech</h3>
+                <p>COEP Technological University · Teaching Assistant</p>
               </div>
+              <div class="edu-score">CGPA 8.10</div>
+            </div>
+            <div class="edu-row">
+              <div class="edu-year">2017 – 2021</div>
               <div>
-                <span class="tile-eyebrow">Verified Impact</span>
-                <p id="tl-impact" style="margin:4px 0 0;font-size:13px;color:var(--emerald);font-weight:500"></p>
+                <h3>B.E.</h3>
+                <p>Savitribai Phule Pune University</p>
               </div>
-              <div class="tl-nav">
-                <button type="button" class="ui-btn" id="tl-prev">← Prev</button>
-                <span class="mono" style="font-size:10.5px;color:var(--text-muted)" id="tl-step">4 / 4</span>
-                <button type="button" class="ui-btn" id="tl-next">Next →</button>
-              </div>
+              <div class="edu-score">CGPA 8.70</div>
             </div>
           </div>
-        </div>
 
-        <!-- Supporting Certifications, Leadership & Degrees Bento Row -->
-        <div class="cred-bento">
-          <div class="bento-tile cred-tile">
-            <span class="tile-eyebrow">Certifications</span>
-            <h3>Verified Credentials</h3>
-            <div class="cert-row">
-              <span class="tag">NPTEL · DBMS</span>
-              <span class="tag">British Airways (Forage)</span>
-              <span class="tag">Deloitte (Forage)</span>
+          <div class="creds-grid">
+            <div class="creds-block">
+              <h4>Leadership &amp; Mentoring</h4>
+              <ul>
+                <li><strong>Teaching Assistant</strong>, COEP Technological University.</li>
+                <li>Led a team of <strong>4</strong> and mentored <strong>20+ students</strong> in Python and full-stack development.</li>
+              </ul>
             </div>
-          </div>
-          <div class="bento-tile cred-tile">
-            <span class="tile-eyebrow">Teaching &amp; Leadership</span>
-            <h3>Mentorship at Scale</h3>
-            <p><strong>Teaching Assistant</strong> at COEP Technological University. Led a team of <strong>4</strong> and mentored <strong>20+ students</strong> in Python &amp; full-stack development.</p>
-          </div>
-          <div class="bento-tile cred-tile">
-            <span class="tile-eyebrow">Resume</span>
-            <h3>Single Official CV</h3>
-            <p style="margin-bottom:10px">ATS-friendly 1-page PDF covering Infosys, Piyush IT, projects, and education.</p>
-            <a class="btn btn-primary" style="height:34px;font-size:12px;padding:0 14px" href="Shantanu_Warkari_CV.pdf" download>Download CV (PDF) ↓</a>
+            <div class="creds-block">
+              <h4>Certifications</h4>
+              <ul>
+                <li><strong>NPTEL</strong> — Certification in DBMS</li>
+                <li><strong>British Airways</strong> — Forage</li>
+                <li><strong>Deloitte</strong> — Forage</li>
+              </ul>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
     <!-- ===================================================================
-         CONTACT
+         08. CONTACT
          =================================================================== -->
-    <section class="sig-section" id="contact">
-      <div class="wrap">
-        <div class="contact-bento">
-          <div class="bento-tile contact-left">
-            <div>
-              <span class="eyebrow mono">Contact</span>
-              <h2>Let’s engineer something <em>reliable.</em></h2>
-              <p class="sub">Open to Java / Spring Boot backend roles, distributed microservices architecture, API engineering, CI/CD, and Spring AI / RAG systems.</p>
-            </div>
-            <div class="contact-tiles">
-              <a class="ct-card" href="mailto:shantanuwarkari777@gmail.com"><span>EMAIL</span><strong>shantanuwarkari777@gmail.com</strong></a>
-              <a class="ct-card" href="tel:+917769927262"><span>PHONE</span><strong>+91 7769927262</strong></a>
-              <a class="ct-card" href="https://www.linkedin.com/in/shantanu-warkari" target="_blank" rel="noopener noreferrer"><span>LINKEDIN</span><strong>linkedin.com/in/shantanu-warkari ↗</strong></a>
-              <button type="button" class="ct-card" id="copy-email" data-copy="shantanuwarkari777@gmail.com" style="text-align:left;cursor:pointer"><span>QUICK COPY</span><strong>Copy Email Address</strong></button>
+    <section class="ed-section" id="contact">
+      <div class="wrap reveal">
+        <div class="contact-grid">
+          <div>
+            <span class="sec-num">08 / CONTACT</span>
+            <h2 style="font-size:clamp(28px,3.2vw,36px);margin-top:6px">Open to backend engineering conversations.</h2>
+            <p class="contact-lead">
+              Reach out regarding Java / Spring Boot backend engineering roles, REST API architecture, microservices reliability, or applied Spring AI / RAG systems.
+            </p>
+
+            <div class="contact-ledger">
+              <div class="c-row">
+                <span>Email</span>
+                <div class="c-val">
+                  <a class="ed-link" href="mailto:shantanuwarkari777@gmail.com">shantanuwarkari777@gmail.com</a>
+                  <button type="button" class="copy-inline" id="copy-email">copy</button>
+                </div>
+              </div>
+              <div class="c-row">
+                <span>Phone</span>
+                <div class="c-val"><a class="ed-link" href="tel:+917769927262">+91 7769927262</a></div>
+              </div>
+              <div class="c-row">
+                <span>GitHub</span>
+                <div class="c-val"><a class="ed-link" href="https://github.com/shantanu154" target="_blank" rel="noopener noreferrer">github.com/shantanu154 ↗</a></div>
+              </div>
+              <div class="c-row">
+                <span>LinkedIn</span>
+                <div class="c-val"><a class="ed-link" href="https://www.linkedin.com/in/shantanu-warkari" target="_blank" rel="noopener noreferrer">linkedin.com/in/shantanu-warkari ↗</a></div>
+              </div>
+              <div class="c-row">
+                <span>Resume</span>
+                <div class="c-val"><a class="ed-link" href="Shantanu_Warkari_CV.pdf" download>Shantanu_Warkari_CV.pdf (1-page) ↓</a></div>
+              </div>
             </div>
           </div>
 
-          <form class="bento-tile contact-form-card" id="contact-composer" novalidate>
-            <div class="brief-head">
-              <span>QUICK DISPATCH</span>
+          <form class="note-form" id="contact-form" novalidate>
+            <div class="note-head">
+              <span>DRAFT A NOTE</span>
               <span>OPENS MAIL CLIENT</span>
             </div>
             <div class="field-row">
               <div class="field">
-                <label for="inq-name">Name</label>
-                <input id="inq-name" type="text" placeholder="Hiring Manager / Engineer" autocomplete="name">
+                <label for="inq-name">Your Name</label>
+                <input id="inq-name" type="text" placeholder="Hiring manager or engineer" autocomplete="name">
               </div>
               <div class="field">
                 <label for="inq-topic">Topic</label>
                 <select id="inq-topic">
                   <option value="Java / Spring Boot Backend Role">Java / Spring Boot Role</option>
-                  <option value="Microservices &amp; API Architecture">Microservices &amp; APIs</option>
+                  <option value="Microservices &amp; API Design">Microservices &amp; APIs</option>
                   <option value="Spring AI / RAG Engineering">Spring AI / RAG</option>
-                  <option value="Technical Collaboration">Collaboration</option>
+                  <option value="Technical Discussion">Technical Discussion</option>
                 </select>
               </div>
             </div>
             <div class="field">
               <label for="inq-msg">Message</label>
-              <textarea id="inq-msg" rows="3" placeholder="Share role context, backend challenge, or inquiry…"></textarea>
+              <textarea id="inq-msg" rows="4" placeholder="Share role details, engineering context, or a question…"></textarea>
             </div>
-            <div class="brief-actions">
-              <button class="btn btn-primary" type="submit">Draft Email →</button>
-              <button class="btn btn-outline" id="copy-brief" type="button">Copy Note</button>
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit">Open Email Draft →</button>
+              <button class="btn btn-secondary" id="copy-note" type="button">Copy Draft</button>
             </div>
           </form>
         </div>
@@ -662,32 +608,34 @@
 
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <div>&copy; <span id="yr">2026</span> Shantanu Prashant Warkari · Core Software &amp; Backend Engineering</div>
-      <div class="footer-right">
-        <button type="button" class="footer-link" id="cmd-open-footer">Command Palette (⌘K)</button>
-        <a class="footer-link" href="#top">Back to top ↑</a>
+      <div>&copy; <span id="yr">2026</span> Shantanu Prashant Warkari</div>
+      <div class="footer-links">
+        <button type="button" id="cmd-open-footer">Command Palette (Ctrl+K)</button>
+        <a href="https://github.com/shantanu154" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://www.linkedin.com/in/shantanu-warkari" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a href="#top">Top ↑</a>
       </div>
     </div>
   </footer>
 
-  <!-- CASE STUDY MODAL -->
+  <!-- PROJECT DETAIL MODAL -->
   <dialog id="cs-dialog" aria-labelledby="cs-title">
-    <div class="dialog-chrome">
-      <span class="dialog-kicker" id="cs-kicker">ENGINEERING CASE STUDY</span>
-      <button class="ui-btn" id="cs-close" type="button">close · esc</button>
+    <div class="dlg-chrome">
+      <span class="dlg-kicker" id="cs-kicker">CASE STUDY</span>
+      <button class="icon-btn" id="cs-close" type="button" aria-label="Close case study dialog">close · esc</button>
     </div>
-    <div class="dialog-body" id="cs-body"></div>
+    <div class="dlg-body" id="cs-body"></div>
   </dialog>
 
-  <!-- COMMAND PALETTE -->
+  <!-- COMMAND PALETTE (Ctrl+K / Cmd+K) -->
   <dialog id="cmd-dialog" class="cmd-dialog" aria-label="Command palette">
-    <div class="cmd-head">
+    <div class="cmd-top">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
-      <label class="sr-only" for="cmd-input">Jump to section or action</label>
-      <input id="cmd-input" type="text" placeholder="Type section, case study, command, or action…" autocomplete="off" spellcheck="false">
-      <button class="ui-btn" id="cmd-close" type="button">esc</button>
+      <label class="sr-only" for="cmd-input">Jump to section, project, or action</label>
+      <input id="cmd-input" type="text" placeholder="Search sections, projects, architecture, or actions…" autocomplete="off" spellcheck="false">
+      <button class="icon-btn" id="cmd-close" type="button">esc</button>
     </div>
-    <ul class="cmd-list" id="cmd-list" role="listbox" aria-label="Commands"></ul>
+    <ul class="cmd-list" id="cmd-list" role="listbox" aria-label="Navigation commands"></ul>
   </dialog>
 
   <div class="toast mono" id="toast" role="status" aria-live="polite" hidden></div>
