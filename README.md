@@ -1,33 +1,19 @@
-# Shantanu Warkari — Modern Engineering Editorial Portfolio
+# Shantanu Prashant Warkari
 
-Zero-build static portfolio engineered for GitHub Pages (`https://shantanu154.github.io/`) using a **Modern Engineering Editorial** design system: asymmetric editorial grid, horizontal hairline dividers, selective blue accent, typography-led hierarchy, and restrained motion.
+Hi, I'm **Shantanu Prashant Warkari** — a Java Backend Engineer currently working as a Digital Specialist Engineer at **Infosys Ltd.**
 
-## Visual Identity & Typography
+This repository holds my personal portfolio and CV website, where I share my experience building Spring Boot services, REST APIs, insurance claims automation for Northwestern Mutual, distributed systems projects, and applied Spring AI / RAG work.
 
-- **Light Mode**: `#F7F7F4` background, `#FFFFFF` surface, `#17191D` primary text, `#626873` secondary text, `#2563EB` accent blue, `#E2E5E9` hairline borders.
-- **Dark Mode**: `#101820` background, `#17212B` surface, `#F3F5F7` primary text, `#A4AFBA` secondary text, `#60A5FA` accent blue, `#293744` hairline borders.
-- **Typography**: `Inter` (primary UI & editorial copy) + `IBM Plex Mono` (section indices, metadata, architecture specs, terminal).
-- **Theme Behavior**: Follows `prefers-color-scheme` on first visit, persists manual choice in `localStorage("sw-theme")`, and bootstraps without flash of wrong theme.
+## What You'll Find
 
-## Structure & Interactive Features
+- **About & Engineering Approach** — My background across Infosys, Piyush IT Services, COEP Technological University, and SPPU.
+- **Experience & Selected Projects** — Detailed breakdowns of claims automation, microservices fault tolerance, medical RAG retrieval, and NLP systems.
+- **Architecture Playground & Terminal** — Interactive ways to explore how I think about backend systems and browse my profile.
+- **Skills, Education & Credentials** — My core backend toolkit, academic background, teaching experience, and certifications.
+- **Resume** — You can download my latest CV directly from [Shantanu_Warkari_CV.pdf](Shantanu_Warkari_CV.pdf).
 
-- **Hero**: Typography-led editorial header with headline *"Engineering resilient backend systems & production APIs."*, compact Technical Identity Panel (`assets/portrait.jpg`), Resume download (`Shantanu_Warkari_CV.pdf`), GitHub (`https://github.com/shantanu154`), and LinkedIn links.
-- **`01` About & Engineering Philosophy**: Concise profile + 3 hairline-ruled principles.
-- **`02` Professional Experience**: Editorial timeline highlighting Infosys Ltd. (`Northwestern Mutual` insurance claims automation + full-stack foundations) and Piyush IT Services.
-- **`03` Selected Projects**: Alternating 2-column editorial layouts with custom SVG schematics, filters, and full breakdown modal (`Insurance Claims Automation`, `Twitter Clone`, `HealthAssist AI`, `Task-Oriented Dialogue System`).
-- **`04` Architecture Playground**: Interactive SVG topology (`Client Layer`, `API Gateway`, `Spring Boot Services`, `Database`, `Message Broker`, `External API`) with node inspection, communication path highlighting, and request flow traces.
-- **`05` Developer Terminal**: Interactive shell (`help`, `about`, `projects`, `skills`, `experience`, `education`, `contact`, `resume`, `theme`, `open <id>`, `clear`) with typing effect, `↑/↓` history, and `Tab` autocomplete.
-- **`06` Technical Expertise**: Filterable, typography-led 6-category skill matrix (no progress bars).
-- **`07` Education & Credentials** + **`08` Contact** + **`Ctrl+K` Command Palette** (full keyboard navigation).
+## Connect
 
-## Stack Note
-
-Implemented directly in the repository's existing zero-build GitHub Pages stack (`index.html`, `styles.css`, `app.js`, `.nojekyll`) because `node`/`npm` are unavailable in the build environment — preserving live deployment directly from `main`.
-
-## Local Preview
-
-```sh
-python3 -m http.server 8082 --directory /home/saurabh/Documents/personal/git_cv/SW_CV
-```
-
-Open `http://localhost:8082`.
+- **GitHub:** [github.com/shantanu154](https://github.com/shantanu154)
+- **LinkedIn:** [linkedin.com/in/shantanu-warkari](https://www.linkedin.com/in/shantanu-warkari)
+- **Email:** [shantanuwarkari777@gmail.com](mailto:shantanuwarkari777@gmail.com)
